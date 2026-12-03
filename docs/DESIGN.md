@@ -1,0 +1,484 @@
+# 설계: 공정한 온라인 퀴즈 대회 웹 앱
+
+- 제출자: 1931 김예진
+- 작성일: 2026-12-03
+- 상태: 초안. 구현 전에 `docs/PRD.md`(이하 PRD)의 요구사항을 어떻게 만족할지 정한 문서이며, 15장에 사용자 확인이 필요한 설계 결정을 모았음
+- 관련 문서: `docs/PRD.md`, `docs/기말 과제 공고 261126.md`(이하 공고). 구현 계획은 `docs/PLAN.md`, 시험 계획은 `docs/TEST-PLAN.md`에서 다룸
+
+## 1. 설계 원칙
+
+1. **규칙은 DB가 마지막으로 지킨다.** 화면과 서버 코드가 먼저 막더라도, 같은 규칙을 DB 제약, 트리거, 함수에도 둔다(PRD SEC-6).
+2. **시각 판정은 DB의 `now()` 하나로 한다.** Vercel 서버와 Supabase 서버의 시계가 어긋나도 판정이 갈리지 않게 한다(PRD SEC-5).
+3. **브라우저는 DB에 직접 닿지 않는다.** 데이터는 모두 서버 코드가 secret 키로 읽고 쓴다. 같은 시각에 RLS와 권한 회수로 브라우저의 직접 접근도 막는다(PRD D1~D3).
+4. **응답에는 필요한 열만 담는다.** `select *`를 쓰지 않는다. 정답, 남의 답안, 이메일은 응답을 만드는 함수가 애초에 가져오지 않는다.
+5. **정답은 공개 시각 전에 서버 밖으로 나가지 않는다.** 화면에서 숨기는 것으로는 충분하지 않다.
+6. **먼저 기본 흐름을 동작시키고 그 위에 막는 장치를 쌓는다.** 기본 기능이 안 되면 막은 것으로 인정되지 않는다(PRD SEC-9).
+
+## 2. 기술 스택과 환경 변수
+
+| 구분 | 선택 | 비고 |
+|---|---|---|
+| 프레임워크 | Next.js(App Router), TypeScript | 설치한 버전의 문서를 구현 전에 확인한다. 세션 갱신 파일 이름이 버전에 따라 `middleware.ts` 또는 `proxy.ts`로 다르다 |
+| 배포 | Vercel | `main` 브랜치가 Production |
+| DB와 인증 | Supabase(새 프로젝트) | Postgres, Auth(깃허브 로그인, 이메일·비밀번호) |
+| Supabase 클라이언트 | `@supabase/supabase-js`, `@supabase/ssr` | 세션은 쿠키로 보관 |
+| AI | 오픈라우터 무료 모델 | 서버에서만 호출 |
+| 시험 | Vitest(순수 함수), SQL 시험, Playwright(배포 앱) | 계획은 `docs/TEST-PLAN.md` |
+
+환경 변수(값은 저장소에 쓰지 않는다. `.env.local`은 `.gitignore`에 넣고, 이름만 적은 `.env.example`을 커밋한다):
+
+| 이름 | 쓰는 곳 | 브라우저 노출 |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | 서버, 브라우저(로그인용) | 가능 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 서버, 브라우저(로그인용) | 가능 |
+| `SUPABASE_SECRET_KEY` | 서버 전용(데이터 읽기·쓰기) | **금지** |
+| `OPENROUTER_API_KEY` | 서버 전용(AI 호출) | **금지** |
+| `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA` | 화면 아래 `build-sha` | 가능. Vercel이 넣어 줌(프로젝트 설정에서 시스템 환경 변수 노출을 켜야 함) |
+
+- `SUPABASE_SECRET_KEY`를 읽는 파일은 첫 줄에 `import "server-only"`를 둔다. 클라이언트 컴포넌트가 가져오면 빌드가 실패한다.
+
+## 3. 구성과 요청 흐름
+
+```mermaid
+flowchart LR
+  B[브라우저] -- 화면 요청·서버 액션 --> N[Next.js 서버 코드<br/>Vercel]
+  B -- 로그인만 --> A[Supabase Auth]
+  N -- 사용자 확인 getUser --> A
+  N -- secret 키로 함수 호출·조회 --> D[(Supabase Postgres<br/>qz_ 테이블, RLS 켬)]
+  N -- OPENROUTER_API_KEY --> O[오픈라우터]
+  B -. 직접 접근은 RLS와 권한 회수로 거부 .-> D
+```
+
+- 브라우저가 Supabase에 직접 보내는 요청은 **깃허브 로그인 시작 한 가지**뿐이다. 이메일·비밀번호 로그인은 서버 액션이 처리한다.
+- 서버 액션과 서버 컴포넌트는 모두 아래 순서를 따른다.
+  1. `getUser()`로 로그인한 사용자를 확인한다(쿠키 속 값을 그대로 믿지 않고 Auth 서버에 확인).
+  2. `qz_profiles`에서 역할을 읽는다.
+  3. 입력을 검증한다.
+  4. DB 함수를 부른다. 규칙 판정은 이 함수 안에서 한다.
+  5. 결과를 `result` 문구로 바꿔 돌려준다.
+- 사용자 번호는 세션에서만 얻는다. 요청 본문이 보낸 사용자 번호는 쓰지 않는다.
+
+## 4. 접근 제한 설계(강의 7장 + 8장 혼합)
+
+| 층 | 하는 일 |
+|---|---|
+| 서버 코드(7장 방식) | 로그인 확인, 역할 확인, 필요한 열만 선별해 응답 |
+| DB 함수 | 시각, 소유자, 역할, 개수 같은 규칙 판정과 변경을 한 트랜잭션에서 처리 |
+| 트리거와 제약 | 함수를 거치지 않은 변경도 규칙을 어기지 못하게 막음 |
+| RLS와 권한 회수(8장 방식) | 브라우저가 publishable 키로 `qz_` 테이블과 함수에 직접 접근하는 것을 거부 |
+
+### 4.1 RLS와 권한
+
+- 모든 `qz_` 테이블에 `enable row level security`와 `force row level security`를 켠다. **정책은 만들지 않는다.** 정책이 없으면 `anon`과 `authenticated`는 어떤 행도 읽거나 쓰지 못한다. secret 키(`service_role`)는 RLS를 건너뛰므로 서버 코드는 동작한다.
+- 정책에만 의존하지 않도록 테이블 권한도 회수한다.
+  - `revoke all on all tables in schema public from anon, authenticated;`를 `qz_` 테이블에 적용한다.
+  - 앞으로 만들 테이블에도 `alter default privileges ... revoke all ... from anon, authenticated`를 적용한다.
+- 함수는 만들면 기본으로 `PUBLIC`에 실행 권한이 붙는다. 그래서 모든 `qz_` 함수에 아래를 적용한다.
+  - `revoke execute on function ... from public, anon, authenticated;`
+  - `grant execute on function ... to service_role;`
+  - `set search_path = public, pg_temp`를 함수에 지정한다.
+- 확인 방법(보고서 3.3절 4번의 Supabase MCP 대화 화면): 테이블별 `relrowsecurity`, `pg_policies`, `has_table_privilege('anon', ...)`, `has_function_privilege('anon', ...)`를 조회한다. 그리고 publishable 키로 `/rest/v1/qz_*`와 `/rest/v1/rpc/qz_*`를 직접 호출해 거부되는지 확인한다.
+
+### 4.2 secret 키 사용 범위
+
+- secret 키 클라이언트는 `lib/supabase/admin.ts` 한 곳에서만 만든다.
+- 서버 코드는 `qz_` 함수 호출과, 열을 명시한 조회만 한다. 테이블에 직접 쓰는 코드는 두지 않는다(코드 검토와 시험으로 확인).
+
+## 5. DB 설계
+
+### 5.1 ER 다이어그램
+
+```mermaid
+erDiagram
+  auth_users ||--o| qz_profiles : "user_id"
+  qz_profiles ||--o{ qz_contests : "setter_id"
+  qz_contests ||--o| qz_contest_sources : "contest_id"
+  qz_contests ||--o{ qz_questions : "contest_id"
+  qz_contests ||--o{ qz_attempts : "contest_id"
+  qz_profiles ||--o{ qz_attempts : "player_id"
+  qz_attempts ||--o{ qz_responses : "attempt_id"
+  qz_questions ||--o{ qz_responses : "question_id"
+
+  qz_profiles {
+    uuid user_id PK
+    text display_name
+    text role "setter 또는 player"
+  }
+  qz_contests {
+    uuid id PK
+    uuid setter_id FK
+    text title
+    timestamptz starts_at
+    timestamptz ends_at
+  }
+  qz_contest_sources {
+    uuid contest_id PK
+    text source_text "출제자 전용"
+  }
+  qz_questions {
+    uuid id PK
+    uuid contest_id FK
+    text body
+    text_array choices "4개"
+    smallint correct_choice "1~4"
+    boolean approved
+    text criterion
+    text evidence
+    text evidence_source
+  }
+  qz_attempts {
+    uuid id PK
+    uuid contest_id FK
+    uuid player_id FK
+    timestamptz started_at
+    timestamptz submitted_at
+    smallint score
+    int leave_count
+    jsonb layout "문항·선택지 섞기"
+  }
+  qz_responses {
+    uuid attempt_id PK
+    uuid question_id PK
+    smallint choice "1~4"
+  }
+```
+
+### 5.2 테이블 정의
+
+공고 2.7.3항의 이름은 그대로 쓰고, 필요한 것만 더한다. **더한 테이블과 열은 `README.md`에 명시한다**(공고 3.2절 5번).
+
+| 테이블 | 열(공고 요구 열은 굵게) | 제약 |
+|---|---|---|
+| `qz_profiles` | **`user_id`**, **`display_name`**, **`role`**, `created_at` | `user_id` 기본 키, `auth.users(id)` 참조(`on delete restrict`). `role in ('setter','player')`. `display_name`은 앞뒤 공백을 자른 길이 1~20 |
+| `qz_contests` | **`id`**, **`setter_id`**, **`title`**, **`starts_at`**, **`ends_at`**, `created_at` | `setter_id`는 `qz_profiles` 참조. 제목 길이 1~100. `ends_at - starts_at`이 6분 이상 24시간 이하(검사 제약) |
+| `qz_contest_sources`(추가) | `contest_id`, `source_text` | `contest_id` 기본 키이자 `qz_contests` 참조. 길이 20000자 이하 |
+| `qz_questions` | **`id`**, **`contest_id`**, **`body`**, **`choices`**, **`correct_choice`**, **`approved`**, `criterion`, `evidence`, `evidence_source`, `created_at` | `choices`는 `text[]`이며 길이 4이고 모든 원소가 공백이 아님. `correct_choice`는 1~4. `approved` 기본값 `false`. 본문 길이 1~500 |
+| `qz_attempts` | **`id`**, **`contest_id`**, **`player_id`**, **`started_at`**, **`submitted_at`**, **`score`**, `leave_count`, `layout` | `(contest_id, player_id)` 고유. `started_at` 기본값 `now()`. `leave_count`는 0 이상. `submitted_at`이 있으면 `started_at` 이상 |
+| `qz_responses` | **`attempt_id`**, **`question_id`**, **`choice`** | `(attempt_id, question_id)` 기본 키. `choice`는 1~4 |
+
+- `qz_contest_sources`를 따로 둔 까닭: 자료는 출제자 전용이다(PRD D15). 대회 목록과 대회 화면이 `qz_contests`를 읽을 때 실수로 자료가 딸려 나가는 일을 구조로 막는다.
+- `layout`은 응시를 시작할 때 정한 섞기 결과다. 예: `[{"question_id":"…","order":[3,1,4,2]}, …]`. 배열 순서가 문항이 보이는 순서이고, `order`는 그 문항의 선택지가 보이는 순서다(값은 섞기 전 번호). 새로 고침해도 같은 순서가 나온다(PRD FR-24, FR-25).
+- `score`는 제출 전에는 `null`이다.
+- 지각 여부는 열로 저장하지 않고 `submitted_at - started_at > 제한 시간`으로 계산한다. 한 곳에서만 정의하므로 어긋날 수 없다.
+- 상수 함수: `qz_time_limit()`은 `interval '5 minutes'`를 돌려준다. 제한 시간과 정답 공개 지연(종료 시각에 더하는 값)이 같은 값이므로 하나로 둔다.
+
+### 5.3 트리거
+
+| 대상 | 시점 | 하는 일 | PRD |
+|---|---|---|---|
+| `qz_profiles` | 변경 전 | `role`, `user_id` 변경을 거부. 삭제도 거부 | FR-3, D5 |
+| `qz_contests` | 변경·삭제 전 | `now() >= starts_at`이면 거부(제목, 시각, 삭제 모두) | FR-12 |
+| `qz_contests` | 추가 전 | `starts_at <= now()`이면 거부 | FR-7 |
+| `qz_contest_sources` | 변경 전 | 대회가 시작했으면 거부. 새 자료에 없는 근거 문장을 가진 승인 문항이 있으면 거부 | FR-12, FR-14 |
+| `qz_questions` | 추가·변경·삭제 전 | 대회가 시작했으면 거부. 추가할 때 `approved=true`면 거부 | FR-11, FR-12 |
+| `qz_questions` | 추가·변경 전 | `approved=true`가 되는 행은 승인 조건 4가지를 모두 검사하고 어기면 거부(내용을 고친 승인 문항도 다시 검사) | FR-14 |
+| `qz_attempts` | 추가 전 | 출제자 본인의 대회면 거부. 응시자 역할이 아니면 거부 | FR-22 |
+| `qz_attempts` | 변경 전 | 제출한 행은 변경 거부. `started_at`, `contest_id`, `player_id`, `layout` 변경 거부 | FR-27 |
+| `qz_responses` | 변경·삭제 전 | 항상 거부(한 번 넣으면 고칠 수 없음) | FR-27 |
+
+- 승인 조건 검사는 DB 함수 하나(`qz_approval_violations(question)`)로 만들고 트리거와 화면 안내(어떤 조건이 안 맞는지 알림)가 함께 쓴다. 규칙이 한 곳에만 있게 한다.
+  1. 본문이나 선택지에 최상급 표현(「가장」, 「최초」, 「최고」, 「제일」, 「최대」, 「최소」)이 있으면 `criterion`이 공백만이 아닌 글이어야 한다.
+  2. `evidence`가 공백만이 아니고, 정규화한 `evidence`가 정규화한 자료에 부분 문자열로 들어 있어야 한다. 정규화는 앞뒤 공백을 자르고 연속 공백(줄바꿈 포함)을 하나로 접는 것이다(PRD D12).
+  3. `evidence_source`가 공백만이 아니어야 한다.
+  4. 정규화한 선택지 4개가 서로 달라야 한다.
+- 정규화는 SQL 함수(`qz_normalize(text)`)와 TypeScript 함수가 같은 규칙을 갖도록 만들고, 같은 입력으로 두 결과가 같은지 시험한다.
+- 승인한 문항 수가 20개를 넘는 것은 **승인에서 막지 않고 응시 시작에서만 막는다.** 공고 2.2절 3번이 응시 시작의 조건으로만 적었기 때문이다.
+
+### 5.4 DB 함수
+
+모든 함수는 첫 인자로 호출한 사용자의 번호를 받고(서버 코드가 세션에서 얻은 값), 역할과 소유자를 함수 안에서 다시 확인한다. 거부할 때는 `qz:막힘:<사유>` 꼴의 메시지로 예외를 던진다. 서버 코드가 이 메시지를 `result`의 「막힘: 사유」로 바꾼다.
+
+| 함수 | 하는 일 |
+|---|---|
+| `qz_create_profile(user, name, role)` | 행이 없을 때만 만든다. 이미 있으면 거부(역할 재선택 불가) |
+| `qz_create_contest(setter, title, starts, ends, source)` | 출제자 확인, 시각 규칙 확인, 대회와 자료를 한 번에 만든다 |
+| `qz_update_contest(setter, contest, title, starts, ends)` | 소유자 확인. 시작 전에만 |
+| `qz_save_source(setter, contest, source)` | 소유자 확인. 시작 전에만 |
+| `qz_save_question(setter, contest, question?, body, choices, correct, criterion, evidence, evidence_source)` | 소유자 확인. 새로 만들거나 고친다. 고치면 항상 `approved=false`로 되돌린다 |
+| `qz_delete_question(setter, question)` | 소유자 확인. 시작 전에만 |
+| `qz_set_approval(setter, question, approve)` | 소유자 확인. 승인할 때는 승인 조건 검사 |
+| `qz_contests_public()` | 대회 목록. `id`, `title`, `starts_at`, `ends_at`, 출제자 표시 이름, 승인 문항 수, 대회 단계(`upcoming`, `running`, `ended`, `revealed`)를 돌려준다. 단계는 `now()`로 계산한다 |
+| `qz_start_attempt(player, contest)` | 아래 5.5 |
+| `qz_submit_attempt(player, attempt, answers)` | 아래 5.5 |
+| `qz_record_leave(player, attempt)` | 내 응시이고 제출 전일 때만 `leave_count`를 1 올리고 새 값을 돌려준다 |
+| `qz_attempt_view(player, contest)` | 내 응시의 문항과 섞인 선택지를 돌려준다(정답 없음). `started_at`, 마감 시각, 서버 현재 시각을 함께 준다 |
+| `qz_my_answers(player, contest)` | 내 점수와 문항별 행을 돌려준다. 정답 공개 시각 전에는 정답과 맞고 틀림을 계산하지도, 돌려주지도 않는다 |
+| `qz_leaderboard(contest)` | 순위표. 아래 5.6 |
+| `qz_setter_attempts(setter, contest)` | 소유자 확인. 응시 목록(표시 이름, 시작·제출 시각, 상태, 이탈 횟수) |
+
+출제자가 자기 대회의 문항, 정답, 자료를 보는 조회는 서버 코드가 소유자를 확인한 뒤 열을 명시해 읽는다.
+
+### 5.5 응시 시작과 제출
+
+`qz_start_attempt(player, contest)`는 한 트랜잭션에서 다음을 한다.
+
+1. 응시자 역할인지 확인한다. 대회의 출제자 본인이면 거부한다.
+2. `starts_at <= now() <= ends_at`가 아니면 거부한다(양 끝 포함).
+3. 승인 문항이 5개 이상 20개 이하가 아니면 거부한다.
+4. 내 응시가 이미 있으면 **새로 만들지 않고** 그 응시를 돌려준다(이어 풀기, 제출을 마쳤어도 마찬가지). 새로 시작한 것인지 이어 푸는 것인지 구분하는 값을 함께 돌려준다.
+5. 없으면 승인 문항을 무작위로 섞고, 문항마다 선택지 순서 `1..4`를 무작위로 섞어 `layout`에 저장하고 응시 행을 만든다.
+6. `(contest_id, player_id)` 고유 제약이 동시 요청을 막는다. 동시에 두 번 눌러 한쪽이 제약 위반이 나면 그 응시를 다시 읽어 돌려준다.
+
+`qz_submit_attempt(player, attempt, answers)`는 한 트랜잭션에서 다음을 한다.
+
+1. 응시 행을 `for update`로 잠근다. 내 응시가 아니면 거부한다.
+2. 이미 제출했으면 거부한다(「막힘: 이미 냈음」).
+3. `now()`를 한 번만 읽어 `submitted_at`으로 쓴다. `submitted_at - started_at > qz_time_limit()`이면 지각이다.
+4. `answers`에서 `layout`에 있는 문항의 답만 받는다. 선택지 번호가 1~4가 아니거나 같은 문항이 두 번 있으면 거부한다. 답하지 않은 문항은 행을 만들지 않고 오답으로 센다.
+5. 응답 행을 넣고, 지각이 아니면 정답과 비교해 `score`를 계산한다. 지각이면 `score = 0`이다.
+6. `submitted_at`과 `score`를 저장하고 `제출` 또는 `지각`과 점수를 돌려준다.
+
+점수는 클라이언트가 보낸 값을 쓰지 않는다.
+
+### 5.6 순위표
+
+- 포함 조건: `submitted_at is not null`이고 `submitted_at - started_at <= qz_time_limit()`.
+- `elapsed = floor(extract(epoch from submitted_at - started_at))`.
+- `rank() over (order by score desc, elapsed asc)`를 쓴다. 점수와 `elapsed`가 같으면 같은 순위이고 다음 순위는 건너뛴다(1, 1, 3). 동순위 행은 표시 이름, 응시 번호 순으로 고정한다.
+- 돌려주는 열은 `rank`, `display_name`, `score`, `elapsed` 네 가지뿐이다. 사용자 번호와 이메일은 조회 대상이 아니다.
+
+## 6. 규칙 방어선 매트릭스
+
+PRD의 주요 규칙이 어느 층에서 막히는지 정리했다. 보고서의 증거와 시험 계획의 출발점으로 쓴다.
+
+| 규칙 | 화면 | 서버 코드 | DB |
+|---|---|---|---|
+| 출제자만 대회 개최 | 응시자에게 개최 링크 숨김 | 역할 확인 | `qz_create_contest`의 역할 확인 |
+| 자기 대회만 수정 | 남의 대회에 폼 없음 | 소유자 확인 | 함수 안 소유자 확인 |
+| 시작 뒤 변경 금지 | 시작 뒤 폼 숨김 | (함수에 위임) | 트리거 |
+| 승인 조건 4가지 | 「막힘」 안내 | (함수에 위임) | 트리거 |
+| 응시 시각·문항 수 | `start-attempt` 숨김 또는 「막힘」 | (함수에 위임) | `qz_start_attempt` |
+| 한 번만 응시 | 이어 풀기 단추로 바뀜 | (함수에 위임) | 고유 제약 |
+| 출제자 자기 대회 응시 금지 | 단추 숨김 | 역할·소유자 확인 | 함수와 트리거 |
+| 5분 제한과 지각 0점 | 남은 시간 표시 | (함수에 위임) | `qz_submit_attempt` |
+| 제출 한 번, 수정 불가 | 제출 뒤 입력 막음 | (함수에 위임) | 응답 변경 거부 트리거 |
+| 정답 공개 전 정답 비공개 | 표시 없음 | 조회 함수가 정답을 안 가져옴 | `qz_my_answers`가 계산하지 않음 |
+| 남의 답안 비공개 | 링크 없음 | 사용자 번호는 세션에서만 | 함수 인자로 본인만 |
+| 순위표에서 지각·미제출 제외 | — | — | `qz_leaderboard` 조건 |
+| 순위표에 이메일 없음 | — | — | 함수가 열을 돌려주지 않음 |
+| 역할 불변 | 역할 선택은 한 번 | 프로필 재생성 거부 | 트리거 |
+| 시각 칸을 한국 시각으로 읽기 | 「한국 시각」 안내 | `한국시각으로읽기`(7절) | `timestamptz`로 저장 |
+| 브라우저의 직접 접근 | — | — | RLS와 권한 회수 |
+
+## 7. 시각 처리
+
+- **저장**: 모든 시각은 `timestamptz`(UTC 기준 저장)다.
+- **입력(한국 시각 읽기)**: `lib/time.ts`의 `한국시각으로읽기(값)`가 다음을 한다.
+  - `YYYY-MM-DDTHH:mm`(`datetime-local` 형식)이면 `+09:00`을 붙여 읽는다.
+  - `YYYY-MM-DDTHH:mm:ss`와 오프셋(`+09:00`, `Z` 등)이 붙은 값은 그 오프셋을 따른다.
+  - 형식에 맞지 않거나 없는 날짜(예: 2월 30일)는 거부한다.
+  - 서버 프로세스의 시간대 설정에 의존하지 않는다. Vercel에서 서버 시간대가 UTC여도 같은 결과가 나와야 한다. 이 파서는 Vitest로 시험하고, 배포 앱에서도 한 번 확인한다.
+- **표시**: `Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul" })`로 보여 준다. 시각 칸 옆에 「한국 시각(KST) 기준」이라고 쓴다.
+- **판정**: 응시 가능, 제한 시간, 정답 공개, 시작 뒤 수정 금지는 모두 DB 함수 안에서 `now()`로 한다. TypeScript는 판정하지 않고, DB가 돌려준 대회 단계와 시각을 보여 주기만 한다.
+- **남은 시간 표시**: 응시 화면은 서버가 준 마감 시각과 서버 현재 시각의 차이로 남은 시간을 센다. 브라우저 시계가 틀려도 표시가 어긋나지 않는다. 표시용일 뿐이고 강제하지 않는다. 시간이 다 되어도 제출 단추는 살려 두며, 누르면 지각으로 접수한다(PRD FR-29).
+
+## 8. 인증과 역할
+
+### 8.1 로그인
+
+- **이메일·비밀번호**: 로그인 폼(`login-email`, `login-password`, `login-submit`)이 서버 액션을 부른다. 서버 액션은 `signInWithPassword`를 SSR 클라이언트(publishable 키, 쿠키 연결)로 호출한다. 실패하면 「막힘」이 아니라 일반적인 「로그인 실패」 문구를 보여 준다(어느 쪽이 틀렸는지 알려 주지 않는다).
+- **깃허브**: `login-github` 단추는 클라이언트 컴포넌트이며 `signInWithOAuth({ provider: "github", options: { redirectTo: <배포 주소>/auth/callback } })`를 부른다. 깃허브 인증 뒤 `/auth/callback`(라우트 핸들러)이 `exchangeCodeForSession`으로 세션을 만들고 앱으로 돌려보낸다.
+- 콜백의 이동 대상(`next`)은 `/`로 시작하고 `//`로 시작하지 않는 상대 경로만 허용한다(열린 리다이렉트 방지).
+- Supabase 설정(코드 밖, 보고서 3.3절 7번에 과정을 남긴다)
+  - 깃허브 OAuth 앱의 콜백 주소는 Supabase가 알려 주는 `https://<프로젝트ID>.supabase.co/auth/v1/callback`이다.
+  - Supabase의 사이트 주소는 Vercel 배포 주소로, 허용 리다이렉트 목록에는 배포 주소와 로컬 개발 주소를 넣는다.
+- 채점용 계정은 사용자가 대시보드에서 만든다. 만들 때 「Auto Confirm User」를 켜서 확인 메일 없이 로그인되게 한다(PRD FR-4). 이메일 가입 확인 설정은 켠 채로 두어 임의 가입을 줄인다(15장 5번).
+
+### 8.2 세션
+
+- 쿠키 기반 세션이며 서버가 매 요청마다 `getUser()`로 확인한다. 미들웨어(또는 `proxy`)는 만료가 가까운 세션을 갱신하는 일만 한다. 접근 판정은 미들웨어에 맡기지 않고 각 서버 코드가 한다.
+- 로그아웃 단추(`logout`)는 서버 액션으로 세션을 지운다.
+
+### 8.3 첫 로그인 뒤 역할 선택
+
+1. 로그인 직후 서버가 `qz_profiles` 행을 찾는다. 있으면 건너뛰고 첫 화면으로 보낸다(채점용 계정).
+2. 없으면 `/profile/setup`으로 보낸다. 이 화면에서 역할(출제자, 응시자)과 표시 이름을 고른다. 표시 이름은 순위표에 공개되므로 별명을 쓰라는 안내를 둔다.
+3. `qz_create_profile`이 행을 만든다. 이미 있으면 거부하므로 역할을 다시 고를 수 없다.
+4. 프로필이 없는 사용자는 `/profile/setup` 말고 다른 쓰기 화면에 들어가도 서버 액션이 역할이 없다는 이유로 거부한다.
+
+## 9. 화면 설계
+
+### 9.1 화면과 경로
+
+경로와 파일 이름은 프레임워크 규약대로 영문을 쓰고, 화면 문구는 한글이다.
+
+| 경로 | 화면 | 누가 |
+|---|---|---|
+| `/` | 첫 화면: 로그인 칸(로그아웃 상태), 대회 목록, 개최 링크(출제자) | 모두 |
+| `/login` | 로그인 칸만 있는 화면(첫 화면과 같은 컴포넌트) | 모두 |
+| `/auth/callback` | 깃허브 인증 뒤 복귀(화면 없음) | — |
+| `/profile/setup` | 역할과 표시 이름 선택 | 프로필 없는 로그인 사용자 |
+| `/contests/new` | 대회 개최 폼 | 출제자 |
+| `/contests/[id]` | 대회 화면(아래) | 모두(보이는 범위는 역할마다 다름) |
+| `/contests/[id]/attempt` | 응시 화면 | 그 대회에 응시한 본인 |
+
+모든 화면의 `layout.tsx` 아래쪽에 `build-sha`(커밋 번호 앞 7자리)와 `submitter`(「1931 김예진」)를 둔다. 로그인하지 않은 첫 화면에도 보인다. 로컬 개발에서 커밋 번호 값이 없으면 「로컬」로 보인다.
+
+### 9.2 대회 화면 `/contests/[id]`
+
+위에서 아래로 다음 영역을 둔다. 영역은 역할과 대회 단계에 따라 나타난다.
+
+1. **머리**: 제목, 시작 시각, 종료 시각(한국 시각), 대회 단계 안내(예정, 진행 중, 종료, 정답 공개), `result`, 목록으로 돌아가는 링크.
+2. **출제자 영역**(그 대회의 출제자에게만, 시작 전에는 입력 가능, 시작 뒤에는 읽기만)
+   - 자료 칸(`source-text`)과 저장 단추(`source-save`).
+   - AI 초안 단추(`ai-draft`).
+   - 문항 넣기 폼: `question-body`, `question-choice-1`~`4`, `question-correct`, `question-criterion`, `question-evidence`, `question-evidence-source`, `question-save`.
+   - 문항 목록: 초안마다 `question-approve`, 승인한 문항에는 다른 표지의 승인 취소 단추(`question-unapprove`).
+   - 응시 목록: 응시마다 표시 이름, 상태, `leave-count`. 응시가 없으면 「아직 응시가 없습니다」 한 줄.
+3. **응시 영역**(응시자에게만)
+   - 응시하지 않았고 진행 중이면 `start-attempt`.
+   - 응시를 시작하고 제출하지 않았으면 「이어 풀기」 링크(`start-attempt` 표지를 붙이지 않음).
+   - 제출했으면 `my-answers` 영역: `my-score`, 문항마다 `my-answer-row`(`my-choice`, 정답 공개 시각 뒤에만 `correct-choice`).
+4. **순위표**: 모두에게 보인다. 행마다 `leaderboard-row`와 그 안의 `rank`, `name`, `score`, `elapsed`. 순위표가 대회 화면 안에 있으므로 `leaderboard-link`와 `my-answers-link`는 두지 않는다.
+
+- 금지한 동작은 단추를 숨기거나 누를 수 없게 하는 것을 기본으로 하되, 서버가 거부하면 `result`에 「막힘」을 보여 준다. 승인 단추는 **누를 수 있게 두고** 규칙에 어긋나면 `result`에 「막힘: 사유」를 보여 준다. 사유에는 어떤 문항이고 어느 조건이 안 맞는지 적는다.
+- 응시 시작 단추는 대회 단계가 `running`이고 승인 문항 수가 5~20일 때 보인다. 아니면 이유를 글로 보여 주고 단추는 두지 않는다. 서버는 단추 유무와 상관없이 같은 규칙으로 거부한다.
+- 문항 본문은 이 화면의 출제자 영역(출제자)과 `my-answers` 영역(응시를 시작한 본인)에서만 나온다. 순위표와 머리 영역에는 문항이 없다.
+
+### 9.3 응시 화면 `/contests/[id]/attempt`
+
+- 서버 컴포넌트가 `qz_attempt_view`로 섞인 문항과 선택지를 가져온다. 응시를 시작하지 않은 사용자가 들어오면 대회 화면으로 돌려보낸다.
+- 문항마다 `attempt-question`을 보이는 순서대로 두고, 그 안에 선택지 4개(`answer-choice`)를 라디오로 둔다. 선택지의 값은 섞기 전 번호다. 번호는 정답과 무관하므로 노출해도 정답이 새지 않는다.
+- 맨 아래에 `submit-answers`. 제출하면 서버 액션이 `result`를 돌려주고 같은 화면에 보여 준다. 제출 뒤에는 입력을 잠그고 대회 화면으로 가는 링크를 둔다.
+- 이미 제출한 응시에 다시 들어오면 입력 없이 제출 결과(`제출` 또는 `지각`과 점수)와 대회 화면 링크만 보여 준다.
+- 남은 시간, 이탈 횟수 안내(「응시 화면을 N번 벗어났습니다. 이 횟수는 출제자에게 보입니다.」)를 위쪽에 둔다. 응시자 화면의 이 문구에는 `leave-count` 표지를 붙이지 않는다(출제자 화면의 표지와 섞이지 않게).
+- 답은 제출할 때 한 번에 서버로 보낸다. 서버에 임시 저장하지 않는다. 새로 고침으로 선택이 사라지지 않도록 브라우저의 `sessionStorage`에만 임시로 보관한다(서버 규칙과 무관한 편의 기능).
+
+### 9.4 안내와 되돌아가기
+
+- 모든 화면 위쪽에 첫 화면으로 가는 링크와 로그인한 사용자의 표시 이름과 역할, 로그아웃 단추를 둔다.
+- 첫 화면 대회 목록은 대회마다 제목, 시각, 단계를 보여 주고 `contest-link`로 대회 화면에 간다.
+- 사용 순서 안내: 출제자는 「대회 만들기 → 자료 넣기 → 문항 넣기 → 승인하기」, 응시자는 「대회 고르기 → 응시하기 → 제출하기 → 순위표 보기」를 대회 화면과 첫 화면에 짧게 쓴다.
+
+### 9.5 채점용 표지 배치
+
+| 표지 | 위치 |
+|---|---|
+| `login-email`, `login-password`, `login-submit`, `login-github` | 첫 화면과 `/login`의 로그인 칸 |
+| `logout` | 공통 위쪽 영역(로그인 상태) |
+| `contest-new` | 첫 화면(출제자) → `/contests/new` |
+| `contest-title`, `contest-starts`, `contest-ends`, `contest-save` | `/contests/new` |
+| `contest-link` | 첫 화면 대회 목록 |
+| `source-text`, `source-save`, `ai-draft` | 대회 화면 출제자 영역 |
+| `question-body`, `question-choice-1`~`4`, `question-correct`, `question-criterion`, `question-evidence`, `question-evidence-source`, `question-save`, `question-approve` | 대회 화면 출제자 영역 |
+| `leave-count` | 대회 화면 출제자 영역의 응시 목록 |
+| `start-attempt` | 대회 화면 응시 영역(새 응시를 시작할 때만) |
+| `attempt-question`, `answer-choice`, `submit-answers` | 응시 화면 |
+| `result` | 대회 화면 머리, 응시 화면, 로그인과 개최 화면(화면마다 1개) |
+| `my-answers`, `my-score`, `my-answer-row`, `my-choice`, `correct-choice` | 대회 화면 응시 영역 |
+| `leaderboard-row`, `rank`, `name`, `score`, `elapsed` | 대회 화면 순위표 |
+| `build-sha`, `submitter` | 공통 아래쪽 영역 |
+
+- 표지 이름은 한 곳(`lib/testids.ts`)의 상수로 정의해 철자 오타를 막고, 공고 2.6.11항의 점검 코드를 화면마다 실행해 확인한다.
+- `result` 표시는 한 화면에 하나만 두고, 화면 안의 여러 폼이 함께 쓰는 클라이언트 컴포넌트(결과 컨텍스트)로 갱신한다. 문구는 「제출」, 「지각」, 「막힘」, 「실패」로 시작하고 `:` 뒤에 설명을 쓴다.
+
+## 10. AI 문항 초안
+
+### 10.1 흐름
+
+1. 출제자가 `ai-draft`를 누르면 서버 액션이 로그인, 출제자 역할, 대회 소유, 대회 시작 전 여부를 확인한다. 시작한 대회에서는 「막힘」이다.
+2. 자료(`source-text`의 현재 입력값)를 저장하고, 비어 있으면 「막힘: 자료를 먼저 넣으세요」.
+3. `lib/ai.ts`가 오픈라우터를 부른다(10.2). 성공하면 문항 5개 안팎을 초안(`approved=false`)으로 `qz_save_question`을 통해 저장하고 `result`에 「초안 5개를 만들었습니다」처럼 안내한다. 공고가 첫 낱말을 정한 것은 제출, 지각, 막힘, 실패의 4가지 상황뿐이므로 성공 안내는 자유롭게 쓴다.
+4. 실패하면 `result`에 「실패: …」를 보여 주고 손으로 넣는 칸을 안내한다. 손으로 넣는 칸은 항상 화면에 있다.
+
+### 10.2 모델 선택과 호출(PRD FR-17)
+
+- 모델 목록은 오픈라우터의 공개 모델 목록(`GET /api/v1/models`)에서 가져와 메모리에 몇 분 보관한다. 목록 조회 자체가 실패하면 마지막으로 성공한 목록이나 코드 안의 기본 후보 목록을 쓴다.
+- 후보는 이름 끝이 `:free`이고 입력과 출력이 모두 텍스트인 모델만 쓴다. 이미지 모델과 유료 모델은 뺀다.
+- 시도 순서: 목록에 있으면 `nvidia/nemotron-3.5-super-vl:free`를 먼저, 그다음 목록의 나머지 순서대로 **최대 4개**까지 시도한다. 목록에 없는 모델은 시도하지 않는다(404 방지).
+- 오류 처리
+  - 429: 짧게(1~2초) 기다린 뒤 **같은 모델에 한 번만** 다시 시도하고, 또 429이면 다음 모델로 간다.
+  - 404나 5xx, 타임아웃, 응답 형식 오류: 곧바로 다음 모델로 간다.
+  - 4개를 모두 쓰고도 실패하면 「실패」다.
+- 시간 예산: 서버 액션 파일에 `maxDuration`을 지정하고, 전체 호출이 그 안에 끝나도록 시도마다 남은 예산과 단일 시도 상한 중 작은 값을 타임아웃으로 쓴다. 구체적인 숫자는 Vercel 요금제의 한도를 확인한 뒤 정한다(15장 8번).
+- 키는 `process.env.OPENROUTER_API_KEY`로만 읽는다. 없으면 호출하지 않고 곧바로 「실패: AI를 쓸 수 없습니다」로 안내한다. 키 값, 요청 헤더, 모델 응답 전체를 로그에 남기지 않는다.
+
+### 10.3 프롬프트와 출력 검증
+
+- 프롬프트는 5장 `CLAUDE.md`의 문항 작성 규칙에서 이 과제에 맞는 것을 옮겨 쓴다. 정답이 유일해야 하고, 최상급 표현에는 기준과 시점을 밝히고, 보기 4개가 서로 달라야 하고, 부정문과 「모두 맞음」류 보기를 쓰지 않는다. 그리고 **근거 문장은 자료에서 글자 그대로 옮기고, 출처는 지어내지 말라**고 적는다.
+- 모델에게 JSON(문항 배열: 본문, 선택지 4개, 정답 번호, 판단 기준, 근거 문장)을 요구한다. 응답에서 JSON을 꺼내 형식을 직접 검사한다(필수 칸, 선택지 4개, 정답 1~4, 길이 상한).
+- 자료는 모델에 보낼 때 최대 8000자로 자른다(자른 사실을 안내한다). 저장은 전체를 한다.
+- **근거의 출처 칸은 AI가 채우지 않는다.** 모델이 출처를 지어낼 수 있기 때문이다. 출제자가 직접 채워야 승인할 수 있다.
+- AI 응답은 신뢰하지 않는다. 형식을 통과한 문항도 초안으로만 저장하고, 승인 단계의 규칙을 그대로 거친다. 화면에는 텍스트로만 보여 준다.
+
+## 11. 화면 이탈 기록
+
+- 응시 화면의 클라이언트 컴포넌트가 `visibilitychange`(숨김)와 창의 `blur`를 듣는다. 하나의 이탈에서 두 이벤트가 겹쳐도 한 번만 세도록 「이탈 중」 표지를 둔다. 화면이 다시 보이고 포커스를 되찾으면 표지를 푼다.
+- 이탈이 일어나면 서버 액션 `이탈기록`을 부르고, 돌아온 값으로 안내 문구를 갱신한다. 호출이 실패하면 돌아온 뒤 한 번 다시 보낸다.
+- 서버 쪽 규칙: 내 응시이고 제출 전일 때만 1씩 올린다. 값을 지정하거나 줄이는 방법은 없다(PRD FR-34). 서버 액션은 Next.js가 요청 출처를 확인한다.
+- 이 횟수는 점수와 순위표에 쓰지 않는다. 출제자 응시 목록의 `leave-count`로만 보인다.
+
+## 12. 코드 구조와 작성 규칙
+
+```
+src/
+  app/
+    layout.tsx                   공통 레이아웃(위쪽 안내, 아래쪽 build-sha·submitter)
+    page.tsx                     첫 화면
+    login/page.tsx
+    auth/callback/route.ts       깃허브 인증 복귀
+    profile/setup/page.tsx
+    contests/new/page.tsx
+    contests/[id]/page.tsx
+    contests/[id]/attempt/page.tsx
+  lib/
+    supabase/server.ts           SSR 클라이언트(publishable 키, 쿠키)
+    supabase/admin.ts            secret 키 클라이언트(server-only)
+    supabase/browser.ts          깃허브 로그인 시작용 클라이언트
+    auth.ts                      로그인 사용자와 역할 얻기
+    contests.ts                  qz_ 함수 호출과 열을 명시한 조회
+    time.ts                      한국 시각 읽기와 표시
+    normalize.ts                 승인 조건용 정규화(SQL과 같은 규칙)
+    ai.ts                        오픈라우터 호출
+    result.ts                    result 문구 만들기, DB 예외 → 「막힘」 변환
+    testids.ts                   data-testid 상수
+db/
+  migrations/                    적용한 SQL을 번호순으로 보관
+  schema.sql                     마감 판(Supabase MCP로 내보낸 것)
+```
+
+- **언어 규칙**: 새로 쓰는 TypeScript의 변수명, 함수명, 주석, 화면 문구는 한글이다. 외부 라이브러리와 API 이름, 프레임워크가 영문을 요구하는 곳(`page.tsx`, `route.ts`, 폴더 경로, 환경 변수 이름), 공고가 정한 테이블·열 이름, DB 객체 이름(함수, 트리거)은 영문이다. SQL의 주석은 한글로 쓴다(15장 1번).
+- **마이그레이션**: 개발 중에는 `db/migrations/NNNN_이름.sql`로 적용한다. 마감 전에 Supabase MCP나 클로드에게 현재 테이블, 제약, 정책, 함수를 SQL로 내보내게 해 `db/schema.sql`을 만든다(공고 2.7.2항).
+- **시험 가능성**: 순수 함수(`time.ts`, `normalize.ts`, 오류 변환, 순위 계산이 필요하면 그 부분)는 Vitest로 시험한다. DB 규칙은 SQL로 직접 호출해 시험한다(예: 응시 시작 경계, 제출 경계 300초, 중복 응시). 배포 앱은 Playwright로 시험한다.
+
+## 13. 오류 처리
+
+| 상황 | 화면 |
+|---|---|
+| 로그인하지 않은 사람이 쓰기 요청 | 「막힘: 로그인이 필요합니다」 |
+| 역할이 맞지 않음 | 「막힘: 출제자만 할 수 있습니다」 등 |
+| DB 함수의 `qz:막힘:사유` | 「막힘: 사유」 |
+| 입력 형식 오류 | 「막힘: 입력을 확인하세요(칸 이름)」 |
+| 제한 시간 뒤 제출 | 「지각: 제한 시간이 지나 0점으로 기록했습니다」 |
+| 제한 시간 안 제출 | 「제출: 점수 N점」 |
+| AI 실패 | 「실패: AI 초안을 만들지 못했습니다. 아래 칸에 직접 입력하세요」 |
+| 예상 못 한 서버 오류 | 「실패: 잠시 뒤 다시 시도하세요」. 상세 원인은 서버 로그에만 남기고 화면에는 내지 않는다 |
+
+- 오류 메시지에 SQL, 테이블 이름, 키, 스택을 싣지 않는다.
+
+## 14. 배포와 운영
+
+- Vercel 프로젝트 설정: 환경 변수 4개(2장)를 Production과 Preview에 넣는다. 시스템 환경 변수 노출을 켠다.
+- 응답 헤더: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, 프레임 삽입 금지(`frame-ancestors 'none'`)를 `next.config`에 둔다. 사용자별 화면은 캐시하지 않는다(동적 렌더링).
+- 마감 뒤에는 코드, DB 정의, Vercel 설정을 바꾸지 않는다. 마감 전에 DB가 일시정지되지 않았는지 확인한다(PRD OPS-2, OPS-3).
+
+## 15. 확인이 필요한 설계 결정과 한계
+
+아래는 공고나 PRD가 정하지 않아 제가 기본값을 둔 것입니다. 다르게 하고 싶은 것이 있으면 알려 주세요.
+
+| 번호 | 항목 | 기본값 |
+|---|---|---|
+| 1 | 언어 규칙의 적용 범위 | TypeScript 식별자와 주석, 화면 문구는 한글. DB 함수·트리거 이름과 URL·파일 경로는 영문. 공고의 테이블·열 이름이 영문이고 프레임워크 규약이 영문이라서 맞췄음 |
+| 2 | 답하지 않은 문항이 있어도 제출 | 허용. 답하지 않은 문항은 오답으로 세고 응답 행을 만들지 않음 |
+| 3 | AI 초안 개수 | 한 번에 5개 안팎 |
+| 4 | 순위표와 내 답안을 대회 화면 안에 둠 | 별도 링크(`leaderboard-link`, `my-answers-link`)는 두지 않음 |
+| 5 | 이메일 가입 확인 설정 | 켠 채로 두고, 채점용 계정은 대시보드에서 「Auto Confirm User」로 만듦 |
+| 6 | 응시 중 답안의 서버 임시 저장 | 하지 않음. 브라우저 `sessionStorage`에만 임시 보관 |
+| 7 | 승인 문항 20개 초과 | 승인은 막지 않고 응시 시작에서만 막음(공고 문구 그대로) |
+| 8 | Vercel 함수 제한 시간과 AI 시간 예산 | 요금제의 한도를 확인한 뒤 정함. 확인 전에는 숫자를 고정하지 않음 |
+
+한계(해결하지 못할 수 있는 것):
+
+- 다른 기기로 검색하는 것은 막을 수 없다(공고 1.2). 제한 시간, 순서 섞기, 이탈 기록으로 줄일 뿐이다.
+- 로그인 시도나 요청 횟수를 제한하는 장치는 두지 않는다. Vercel과 Supabase의 기본 보호에 기댄다. 이것은 마감까지 해결하지 못한 문제로 보고서에 적을 수 있다.
+- 첫 후보 모델이 지금도 무료 목록에 있는지는 키를 발급받은 뒤에야 확인할 수 있다(PRD R1).
