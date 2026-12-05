@@ -193,6 +193,7 @@ git grep -nE "sb_secret_[A-Za-z0-9_-]{10,}|sk-or-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-
   - 마이그레이션 0001: `qz_profiles`, RLS와 권한 회수, 기본 권한, 역할 불변 트리거, `qz_create_profile`.
   - Vitest를 설정하고 `lib/time.ts`(한국 시각 읽기), `lib/normalize.ts`를 시험과 함께 만든다.
   - `README.md` 초안(앱 주소, 접근 제한 방식)을 쓴다.
+  - 구현 메모(2026-12-05): 로컬 Node는 26.14.0이고 Vercel 공식 문서(Supported Node.js versions)가 26.x, 24.x, 22.x를 지원한다고 적어서 `package.json`의 `engines`는 두지 않는다. Next.js 16.5.0이 만든 `cacheComponents`와 `partialPrefetching` 설정은 이 앱이 캐시 컴포넌트를 쓰지 않으므로 뺐다(DESIGN 14장의 동적 렌더링). `middleware`는 `proxy`로 이름이 바뀌었으므로 세션 갱신은 `src/proxy.ts`에 둔다. 코드를 쓰기 전에 `node_modules/next/dist/docs/`를 읽는다(`AGENTS.md`).
 - **사용자 직접**: U6(채점용 계정 5개). 만든 뒤 알려 주면 클로드가 `qz_profiles` 행을 SQL로 넣는다. 사용자 번호와 이메일은 저장소에 커밋하지 않는다.
 
 확인:

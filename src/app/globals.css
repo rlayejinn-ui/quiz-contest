@@ -1,0 +1,44 @@
+:root {
+  --글자색: #1a1a1a;
+  --배경색: #ffffff;
+  --보조색: #555555;
+  --선색: #d4d4d4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  color: var(--글자색);
+  background: var(--배경색);
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+footer {
+  border-top: 1px solid var(--선색);
+  color: var(--보조색);
+  font-size: 0.85rem;
+  padding: 12px 16px;
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
