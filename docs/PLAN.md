@@ -177,7 +177,7 @@ git grep -nE "sb_secret_[A-Za-z0-9_-]{10,}|sk-or-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-
 
 - [x] `docs/PRD.md`, `docs/DESIGN.md`, `docs/REVIEW-LOG.md`(커밋됨)
 - [x] `docs/PLAN.md`(이 문서, 2026-12-05 확정)
-- [ ] `docs/TEST-PLAN.md`(PLAN 확인 뒤)
+- [x] `docs/TEST-PLAN.md`(2026-12-05 작성)
 
 ### 7.1 단계 1: 기반 구축
 
