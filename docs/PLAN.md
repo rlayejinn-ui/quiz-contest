@@ -194,6 +194,7 @@ git grep -nE "sb_secret_[A-Za-z0-9_-]{10,}|sk-or-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-
   - Vitest를 설정하고 `lib/time.ts`(한국 시각 읽기), `lib/normalize.ts`를 시험과 함께 만든다.
   - `README.md` 초안(앱 주소, 접근 제한 방식)을 쓴다.
   - 구현 메모(2026-12-05, Supabase): 프로젝트 `project_ref`는 `zxglahtmdvfzohykvvgv`(비밀이 아니다), 지역은 서울(Northeast Asia)이다. 만들 때 Enable Data API 켬, Enable RLS on new tables automatically 켬, Grant API access to new tables automatically 끔. 그래서 마이그레이션 0001부터 `service_role`에 필요한 권한만 명시적으로 `grant`한다(DESIGN 4.1절).
+  - 구현 메모(2026-12-05, 배포): 대표 주소는 `https://quiz-contest-two.vercel.app`이다. 첫 배포(`8ef717a`)에서 로그인 없이 열리고 `build-sha`가 `8ef717a`, `submitter`가 「1931 김예진」으로 나오는 것을 응답 HTML로 확인했다. 함수 지역 설정(`icn1`)은 다음 배포부터 적용된다.
   - 구현 메모(2026-12-05, Vercel): 함수 지역은 서울(`icn1`)로 맞춘다. Vercel 공식 문서(Configuring regions for Vercel Functions, Global network and regions)에서 서울이 `icn1`임을 확인했다. 대시보드의 Settings → Functions에서 고르고 `vercel.json`은 만들지 않는다(앱 코드 파일을 늘리지 않으려는 것). 설정은 다음 배포부터 적용된다.
   - 구현 메모(2026-12-05): 로컬 Node는 26.14.0이고 Vercel 공식 문서(Supported Node.js versions)가 26.x, 24.x, 22.x를 지원한다고 적어서 `package.json`의 `engines`는 두지 않는다. Next.js 16.5.0이 만든 `cacheComponents`와 `partialPrefetching` 설정은 이 앱이 캐시 컴포넌트를 쓰지 않으므로 뺐다(DESIGN 14장의 동적 렌더링). `middleware`는 `proxy`로 이름이 바뀌었으므로 세션 갱신은 `src/proxy.ts`에 둔다. 코드를 쓰기 전에 `node_modules/next/dist/docs/`를 읽는다(`AGENTS.md`).
 - **사용자 직접**: U6(채점용 계정 5개). 만든 뒤 알려 주면 클로드가 `qz_profiles` 행을 SQL로 넣는다. 사용자 번호와 이메일은 저장소에 커밋하지 않는다.

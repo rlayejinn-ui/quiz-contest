@@ -3,7 +3,7 @@
 기말 과제 앱입니다. 출제자가 대회를 열고 문항을 승인하면, 응시자가 5분 안에 풀고 순위표로 결과를 확인합니다.
 
 - 제출자: 1931 김예진
-- 앱 주소: (Vercel 연결 뒤 기입)
+- 앱 주소: https://quiz-contest-two.vercel.app
 - 기술: Next.js(App Router, TypeScript), Supabase(Postgres, 인증), Vercel
 
 ## 접근 제한 방식
