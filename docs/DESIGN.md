@@ -77,6 +77,11 @@ flowchart LR
   - `revoke execute on function ... from public, anon, authenticated;`
   - `grant execute on function ... to service_role;`
   - `set search_path = public, pg_temp`를 함수에 지정한다.
+- **프로젝트 설정(2026-12-05 확인, 사용자가 만들 때 고른 값)**: Enable Data API 켬, Enable RLS on new tables automatically 켬, **Grant API access to new tables automatically 끔**. 새 테이블에 `anon`, `authenticated`, `service_role`의 권한이 자동으로 붙지 않는다. 그래서 마이그레이션이 서버가 쓰는 권한을 **명시적으로, 필요한 만큼만** 준다.
+  - `service_role`에는 서버 코드가 실제로 쓰는 테이블 권한(`select`, `insert`, `update`, `delete` 중 필요한 것만)과 `qz_` 함수의 `execute`만 `grant`한다. 쓰지 않는 권한은 주지 않는다. 어떤 테이블에 무엇을 주었는지는 마이그레이션 주석에 한글로 적는다.
+  - `anon`과 `authenticated`에는 아무것도 주지 않는다. 자동 부여가 꺼져 있어도 위의 `revoke`는 그대로 둔다(자동 부여 설정이 바뀌거나 다른 경로로 권한이 붙은 경우에 대비한 두 번째 방어선).
+  - 함수는 이 설정과 상관없이 기본으로 `PUBLIC`에 실행 권한이 붙으므로 위의 `revoke execute`는 꼭 필요하다.
+  - 마이그레이션을 적용한 뒤 `has_table_privilege`, `has_function_privilege`로 의도한 권한만 있는지 조회해 확인한다(권한이 모자라면 서버 코드가 「permission denied」로 실패한다).
 - 확인 방법(보고서 3.3절 4번의 Supabase MCP 대화 화면): 테이블별 `relrowsecurity`, `pg_policies`, `has_table_privilege('anon', ...)`, `has_function_privilege('anon', ...)`를 조회한다. 그리고 publishable 키로 `/rest/v1/qz_*`와 `/rest/v1/rpc/qz_*`를 직접 호출해 거부되는지 확인한다.
 
 ### 4.2 secret 키 사용 범위
