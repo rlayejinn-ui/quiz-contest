@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SiteHeader } from "@/components/site-header";
 import { 표지 } from "@/lib/testids";
 import "./globals.css";
 
@@ -14,6 +15,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
       <body>
+        {/* 로그인 상태를 읽으므로 모든 화면이 요청마다 그려진다(DESIGN 14장) */}
+        <SiteHeader />
         {children}
         <footer>
           <span data-testid={표지.빌드번호}>{커밋번호}</span>
