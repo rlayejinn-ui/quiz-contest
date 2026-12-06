@@ -80,17 +80,196 @@ select defaclrole::regrole as 소유역할, defaclnamespace::regnamespace as 스
 | 조회 쿼리와 결과 원문 | 이 문서에 있음. 같은 호출이 보이는 대화 화면 캡처는 아직 없음(**사용자 직접**, PLAN 6절 4번은 MCP 호출을 대화 화면으로 남기라고 함) |
 | 클로드의 잘못된 보고가 보이는 대화 화면 | 없음. 틀린 문장은 이전 세션이 쓴 문서에 있고, 이 세션에서 클로드가 스스로 찾았다. 이전 세션의 이름과 시각은 이 기록에서 확인하지 않았다 |
 | 고치기 전 배포 앱의 `build-sha` 캡처(PLAN 6절 3번) | 없음. 틀린 곳이 배포된 앱의 동작이 아니라 문서이고, 고치기 전 상태(`571aaa9`)는 이미 푸시되어 있었지만 캡처하지 않았다 |
-| 실제 테이블에서 `Dxtm`이 붙는지 | **확인하지 않았다.** 위 조회는 기본 권한(`pg_default_acl`)이고 이 시점에 `qz_` 테이블이 DB에 없었다. 「새 테이블에 기본으로 붙는다」는 기본 권한의 정의에서 나온 추론이다. 마이그레이션 0001을 적용한 뒤 `has_table_privilege`나 `information_schema.role_table_grants`로 `qz_profiles`의 권한이 `service_role`의 `select`뿐인지 조회해 확인한다(0001이 기본 권한을 이미 회수하므로 고치기 전 상태가 실제 테이블에서 재현되지는 않는다) |
+| 실제 테이블에서 `Dxtm`이 붙는지 | **고친 뒤의 상태는 확인함**(2026-12-06 16:19 +0900, 읽기 전용 조회): `qz_profiles`의 `relacl`이 `{postgres=arwdDxtm/postgres,service_role=r/postgres}`이고 `anon`, `authenticated`는 권한이 없으며 `service_role`은 `select`뿐이다. 쿼리와 결과는 아래 「0001 적용 뒤 읽기 전용 확인」. **고치기 전 상태는 재현할 수 없다**(0001이 기본 권한을 먼저 회수하므로 실제 테이블에서 `Dxtm`이 붙은 모습을 볼 수 없다). 그 부분은 기본 권한 정의에서 나온 추론으로 남는다 |
 
 ### 고친 곳
 
-- 마이그레이션 `db/migrations/0001_profiles.sql`: 커밋 `394dfb8`(2026-12-06 16:07:27 +0900). 기본 권한을 `alter default privileges for role postgres in schema public revoke all ...`로 회수하고, `qz_profiles`에서 `anon`, `authenticated`, `service_role`의 권한을 모두 회수한 뒤 `service_role`에 `select`만 준다. 쓰기는 `security definer` 함수가 한다. **DB에는 아직 적용하지 않았다.**
+- 마이그레이션 `db/migrations/0001_profiles.sql`: 커밋 `394dfb8`(2026-12-06 16:07:27 +0900). 기본 권한을 `alter default privileges for role postgres in schema public revoke all ...`로 회수하고, `qz_profiles`에서 `anon`, `authenticated`, `service_role`의 권한을 모두 회수한 뒤 `service_role`에 `select`만 준다. 쓰기는 `security definer` 함수가 한다. 2026-12-06에 사용자가 SQL Editor에서 적용했고(Success), 읽기 전용 조회로 파일과 같음을 확인했다(아래 「0001 적용 뒤 읽기 전용 확인」).
 - 문서 `docs/DESIGN.md` 4.1절: 커밋 `a54f0a3`(2026-12-06 16:10:45 +0900). 틀린 전제를 고치고 조회 사실과 회수 순서를 적었다.
 - **순서 위반을 밝힌다**: `CLAUDE.md`는 문서와 다르게 만들어야 하면 코드를 고치기 전에 문서부터 고치라고 하는데, 이 건은 코드(`394dfb8`)를 먼저 커밋하고 문서(`a54f0a3`)를 3분 뒤에 고쳤다. 문서 오류를 코드를 쓰던 중에 찾았기 때문이다. 이 기록(REVIEW-LOG)은 그 뒤에 쓴다.
-- 두 커밋 모두 이 기록을 쓸 시점에는 푸시하지 않았다.
+- 두 커밋은 이 기록을 처음 쓸 시점에는 푸시하지 않았다. 이후 사용자의 요청으로 `aa43f86`까지 푸시했다(`5df556f..aa43f86`).
+
+### 0001 적용 뒤 읽기 전용 확인(실제 테이블)
+
+- 사용자가 2026-12-06에 SQL Editor에서 0001을 실행해 Success를 확인했다. 사용자가 다시 실행했을 때는 `qz_profiles already exists` 오류가 났고, 이미 있으므로 정상이다. 클로드는 DB에 쓰지 않고 읽기 전용 `execute_sql`로만 조회했다(연결은 `transaction_read_only = on`).
+- 같은 세션(제목 「PLAN 7.1절 진행」, `local_a7a7c968-837b-47ee-961f-49088a3613ef`)의 조회 시각: 2026-12-06 16:19:12~16:19:27 +0900(도구 호출 시각, 대화 기록의 타임스탬프). 호출마다의 시각은 아래에 적었다.
+- 쿼리와 결과는 세션 기록에서 스크립트로 그대로 옮겼다. 결과의 `<untrusted-data-…>` 경계 안쪽 JSON 원문이다.
+
+#### 조회 1. 컬럼 (호출 2026-12-06 16:19:12 +0900)
+
+```sql
+select column_name, data_type, is_nullable, column_default from information_schema.columns where table_schema = 'public' and table_name = 'qz_profiles' order by ordinal_position;
+```
+
+```json
+[{"column_name":"user_id","data_type":"uuid","is_nullable":"NO","column_default":null},{"column_name":"display_name","data_type":"text","is_nullable":"NO","column_default":null},{"column_name":"role","data_type":"text","is_nullable":"NO","column_default":null},{"column_name":"created_at","data_type":"timestamp with time zone","is_nullable":"NO","column_default":"now()"}]
+```
+
+#### 조회 2. 제약 (호출 2026-12-06 16:19:12 +0900)
+
+```sql
+select conname, contype, pg_get_constraintdef(oid) as 정의 from pg_constraint where conrelid = 'public.qz_profiles'::regclass order by conname;
+```
+
+```json
+[{"conname":"qz_profiles_display_name_len_chk","contype":"c","정의":"CHECK ((((char_length(display_name) >= 1) AND (char_length(display_name) <= 20)) AND (display_name = btrim(display_name))))"},{"conname":"qz_profiles_pkey","contype":"p","정의":"PRIMARY KEY (user_id)"},{"conname":"qz_profiles_role_chk","contype":"c","정의":"CHECK ((role = ANY (ARRAY['setter'::text, 'player'::text])))"},{"conname":"qz_profiles_user_id_fkey","contype":"f","정의":"FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT"}]
+```
+
+#### 조회 3. RLS와 테이블 권한(relacl) (호출 2026-12-06 16:19:14 +0900)
+
+```sql
+select c.relname, c.relrowsecurity as rls_켬, c.relforcerowsecurity as rls_강제, c.relowner::regrole as 소유자, c.relacl::text as 테이블권한, (select count(*) from pg_policies p where p.schemaname = 'public' and p.tablename = 'qz_profiles') as 정책수 from pg_class c where c.oid = 'public.qz_profiles'::regclass;
+```
+
+```json
+[{"relname":"qz_profiles","rls_켬":true,"rls_강제":true,"소유자":"postgres","테이블권한":"{postgres=arwdDxtm/postgres,service_role=r/postgres}","정책수":0}]
+```
+
+#### 조회 4. 역할별 테이블 권한(has_table_privilege) (호출 2026-12-06 16:19:14 +0900)
+
+```sql
+select r.rolname as 역할, p.priv as 권한, has_table_privilege(r.rolname, 'public.qz_profiles', p.priv) as 있음 from (values ('anon'), ('authenticated'), ('service_role')) as r(rolname) cross join (values ('select'), ('insert'), ('update'), ('delete'), ('truncate'), ('references'), ('trigger')) as p(priv) order by r.rolname, p.priv;
+```
+
+```json
+[{"역할":"anon","권한":"delete","있음":false},{"역할":"anon","권한":"insert","있음":false},{"역할":"anon","권한":"references","있음":false},{"역할":"anon","권한":"select","있음":false},{"역할":"anon","권한":"trigger","있음":false},{"역할":"anon","권한":"truncate","있음":false},{"역할":"anon","권한":"update","있음":false},{"역할":"authenticated","권한":"delete","있음":false},{"역할":"authenticated","권한":"insert","있음":false},{"역할":"authenticated","권한":"references","있음":false},{"역할":"authenticated","권한":"select","있음":false},{"역할":"authenticated","권한":"trigger","있음":false},{"역할":"authenticated","권한":"truncate","있음":false},{"역할":"authenticated","권한":"update","있음":false},{"역할":"service_role","권한":"delete","있음":false},{"역할":"service_role","권한":"insert","있음":false},{"역할":"service_role","권한":"references","있음":false},{"역할":"service_role","권한":"select","있음":true},{"역할":"service_role","권한":"trigger","있음":false},{"역할":"service_role","권한":"truncate","있음":false},{"역할":"service_role","권한":"update","있음":false}]
+```
+
+#### 조회 5. 트리거 (호출 2026-12-06 16:19:15 +0900)
+
+```sql
+select tgname, tgenabled, pg_get_triggerdef(oid) as 정의 from pg_trigger where tgrelid = 'public.qz_profiles'::regclass and not tgisinternal;
+```
+
+```json
+[{"tgname":"qz_profiles_guard","tgenabled":"O","정의":"CREATE TRIGGER qz_profiles_guard BEFORE DELETE OR UPDATE ON public.qz_profiles FOR EACH ROW EXECUTE FUNCTION qz_profiles_guard()"}]
+```
+
+#### 조회 6. 함수와 실행 권한 (호출 2026-12-06 16:19:16 +0900)
+
+```sql
+select p.proname, pg_get_function_identity_arguments(p.oid) as 인자, pg_get_function_result(p.oid) as 반환, p.prosecdef as security_definer, p.proconfig::text as 설정, p.proowner::regrole as 소유자, p.proacl::text as 함수권한, has_function_privilege('anon', p.oid, 'execute') as anon_실행, has_function_privilege('authenticated', p.oid, 'execute') as authenticated_실행, has_function_privilege('service_role', p.oid, 'execute') as service_role_실행 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'qz\_%' order by p.proname;
+```
+
+```json
+[{"proname":"qz_create_profile","인자":"p_user uuid, p_name text, p_role text","반환":"text","security_definer":true,"설정":"{\"search_path=public, pg_temp\"}","소유자":"postgres","함수권한":"{postgres=X/postgres,service_role=X/postgres}","anon_실행":false,"authenticated_실행":false,"service_role_실행":true},{"proname":"qz_profiles_guard","인자":"","반환":"trigger","security_definer":false,"설정":"{\"search_path=public, pg_temp\"}","소유자":"postgres","함수권한":"{postgres=X/postgres}","anon_실행":false,"authenticated_실행":false,"service_role_실행":false}]
+```
+
+#### 조회 7. 기본 권한(pg_default_acl, postgres의 public) (호출 2026-12-06 16:19:17 +0900)
+
+```sql
+select defaclrole::regrole as 소유역할, defaclnamespace::regnamespace as 스키마, defaclobjtype as 종류, defaclacl::text as 권한 from pg_default_acl where defaclrole = 'postgres'::regrole and defaclnamespace = 'public'::regnamespace order by defaclobjtype;
+```
+
+```json
+[{"소유역할":"postgres","스키마":"public","종류":"S","권한":"{postgres=rwU/postgres}"},{"소유역할":"postgres","스키마":"public","종류":"f","권한":"{postgres=X/postgres}"},{"소유역할":"postgres","스키마":"public","종류":"r","권한":"{postgres=arwdDxtm/postgres}"}]
+```
+
+#### 조회 8. 함수 본문 해시와 한글 확인 (호출 2026-12-06 16:19:27 +0900)
+
+```sql
+select p.proname, md5(p.prosrc) as 본문_md5, length(p.prosrc) as 본문_길이, (p.prosrc ~ '막힘') as 한글_막힘_포함, obj_description('public.qz_profiles'::regclass, 'pg_class') as 테이블_설명, (select count(*) from public.qz_profiles) as 프로필_행수 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'qz\_%' order by p.proname;
+```
+
+```json
+[{"proname":"qz_create_profile","본문_md5":"62edcd562b9dcd6e383ccce2f823126c","본문_길이":929,"한글_막힘_포함":true,"테이블_설명":"사용자별 표시 이름과 역할(공고 2.7.3항의 필수 테이블)","프로필_행수":0},{"proname":"qz_profiles_guard","본문_md5":"419b87e491c6b455c1d79d6816c71865","본문_길이":326,"한글_막힘_포함":true,"테이블_설명":"사용자별 표시 이름과 역할(공고 2.7.3항의 필수 테이블)","프로필_행수":0}]
+```
+
+**0001 파일과 비교한 결과**
+
+| 항목 | 0001 파일 | 조회 결과 | 같음 |
+|---|---|---|---|
+| 컬럼 | `user_id uuid pk`, `display_name text not null`, `role text not null`, `created_at timestamptz default now()` | 같은 4개 컬럼, 모두 `NO`(not null), `created_at`의 기본값 `now()` | 같음 |
+| 제약 | 기본 키, `auth.users` 참조(`on delete restrict`), 표시 이름 길이 1~20과 앞뒤 공백 없음, 역할 `setter`·`player` | `qz_profiles_pkey`, `qz_profiles_user_id_fkey`(`ON DELETE RESTRICT`), `qz_profiles_display_name_len_chk`, `qz_profiles_role_chk`가 모두 있음 | 같음 |
+| RLS | 켜고 강제 | `relrowsecurity = true`, `relforcerowsecurity = true`, 정책 0개 | 같음 |
+| 테이블 권한 | `service_role`에 `select`만, `anon`·`authenticated`는 없음 | `relacl = {postgres=arwdDxtm/postgres,service_role=r/postgres}`. `has_table_privilege`는 `service_role`의 `select`만 `true`이고 `anon`, `authenticated`의 7개 권한과 `service_role`의 나머지 6개가 모두 `false` | 같음 |
+| 트리거 | `qz_profiles_guard`, 수정·삭제 전, 행마다 | `BEFORE DELETE OR UPDATE ... FOR EACH ROW`, 켜짐(`tgenabled = O`) | 같음 |
+| 함수 | `qz_create_profile`은 `security definer`, `search_path = public, pg_temp`, `service_role`에만 실행 권한. `qz_profiles_guard`는 아무에게도 실행 권한을 주지 않음 | `qz_create_profile`: `security_definer = true`, 설정 `search_path=public, pg_temp`, `proacl = {postgres=X/postgres,service_role=X/postgres}`, 실행 가능 여부는 `anon` 거짓, `authenticated` 거짓, `service_role` 참. `qz_profiles_guard`: `proacl = {postgres=X/postgres}`, 세 역할 모두 거짓 | 같음 |
+| 기본 권한 회수 | `postgres`가 `public`에 만드는 테이블·시퀀스·함수의 기본 권한에서 `anon`, `authenticated`, `service_role` 제거 | `postgres`의 `public` 기본 권한이 테이블 `{postgres=arwdDxtm/postgres}`, 시퀀스 `{postgres=rwU/postgres}`, 함수 `{postgres=X/postgres}`. 이 항목 앞 절 「조회한 쿼리와 결과 원문」의 조회(`anon=Dxtm` 등)와 달리 `anon`, `authenticated`, `service_role` 항목이 사라짐 | 같음 |
+| 함수 본문(한글 포함) | 0001 파일의 `$$ ... $$` 본문 | DB의 `md5(prosrc)`가 파일 본문을 **CRLF 줄바꿈으로 바꾼 것**의 md5와 같음(`qz_create_profile` `62edcd562b9dcd6e383ccce2f823126c`, 929자, `qz_profiles_guard` `419b87e491c6b455c1d79d6816c71865`, 326자). LF 그대로의 파일 본문과는 다름(`30a80ee9…`, 899자 / `f87550a1…`, 313자). 차이는 줄바꿈뿐이다. SQL Editor에 붙여 넣으면 브라우저가 줄바꿈을 CRLF로 바꾸는 것으로 보이며 한글은 그대로다 | 글자는 같음, 줄바꿈만 다름 |
+| 테이블 설명 | `사용자별 표시 이름과 역할(공고 2.7.3항의 필수 테이블)` | 같은 문장이 한글 그대로 저장됨 | 같음 |
+| 프로필 행 | 아직 넣지 않음 | 0행 | 같음 |
+
+- 위 비교에서 이 항목의 앞 절 「직접 확인한 것과 없는 것」 표의 「실제 테이블에서 `Dxtm`이 붙는지」 칸을 채웠다. 조회로 확인된 것은 **고친 뒤의 상태**(0001이 회수한 결과)뿐이다. 고치기 전에 실제 테이블에 `Dxtm`이 붙었는지는 이 DB에서 재현할 수 없고(0001이 기본 권한을 먼저 회수하므로), 기본 권한의 정의에서 나온 추론으로 남는다.
+- 확인하지 않은 것: `qz_create_profile`을 실제로 호출해 프로필이 만들어지고 두 번째 호출이 거부되는지, `anon`·`authenticated`로 REST를 호출해 거부되는지는 이 조회로 확인하지 않았다(읽기 전용 조회이고 호출하지 않았다). 7.1절의 확인 항목으로 따로 한다.
 
 ### 남은 일
 
-- 사용자: 마이그레이션 0001을 SQL Editor에서 적용한다. 적용한 뒤 클로드가 `execute_sql`로 `qz_profiles`의 테이블 권한과 함수 실행 권한을 조회해 위 표의 「실제 테이블」 칸을 채운다.
-- 이 세션의 제목 「PLAN 7.1절 진행」은 PLAN 2.4절의 규칙(`퀴즈-<단계번호>-<일>`, 예: `퀴즈-1-기반`)과 다르다. 보고서의 증거는 세션 이름으로 가리키므로, 제목을 규칙대로 바꿀지는 사용자가 정한다. 바꾸면 이 기록의 세션 이름도 함께 고쳐야 한다(세션 번호는 그대로이므로 가리키는 대상은 바뀌지 않는다).
+- (완료) 마이그레이션 0001 적용과, 그 뒤 조회로 위 표의 「실제 테이블」 칸을 채우는 일.
+- 세션 제목: 사용자가 2026-12-06에 제목 「PLAN 7.1절 진행」을 바꾸지 않기로 했다(이미 캡처한 화면과 기록이 지금 제목을 가리킨다). 이 세션의 이름은 그대로 두고, 새 세션부터 PLAN 2.4절 규칙(`퀴즈-<단계번호>-<일>`)을 따른다.
 - `report/evidence/INDEX.md`에는 아직 쓰지 않았다. 보고서 사례로 쓸지 판단한 뒤(위 「한계」) 쓴다.
+
+## 2026-12-06 SQL 복사 명령이 한글을 깨뜨림(`Get-Content`에 `-Encoding UTF8` 없음)
+
+클로드가 안내한 PowerShell 복사 명령 때문에 SQL Editor에 붙여 넣은 SQL의 한글이 깨졌다. 실행하기 전에 사용자가 발견해서 DB에는 영향이 없었다(조회로 확인, 위 「0001 적용 뒤 읽기 전용 확인」). 코드가 아니라 **대화 속 안내**의 오류다.
+
+### 고치기 전 상태
+
+- 클로드가 이 세션에서 안내한 명령(대화 기록의 2026-12-06T07:07:45Z, 16:07:45 +0900의 응답):
+
+  ```powershell
+  Get-Content db\migrations\0001_profiles.sql -Raw | Set-Clipboard
+  ```
+
+- 사용자 보고(2026-12-06): 이 명령으로 복사해 SQL Editor에 붙여 넣으니 한글이 깨졌다. 깨진 SQL을 붙여 넣은 화면(실행하지 않음)과, 고친 명령으로 다시 복사해 실행한 Success 화면을 사용자가 캡처해 두었다. 캡처 파일은 아직 `report/evidence/`에 넣지 않았다.
+
+### 원인(클로드가 직접 재현)
+
+- 저장소의 SQL 파일은 BOM이 없는 UTF-8이다(앞 3바이트 `2D 2D 20`, 즉 `-- `).
+- 이 PC의 도구 창은 Windows PowerShell 5.1이고 시스템 ANSI 코드페이지가 949다. 5.1의 `Get-Content`는 `-Encoding`이 없으면 BOM 없는 파일을 시스템 ANSI로 읽는다. UTF-8 한글 바이트를 949로 해석하므로 글자가 깨진다.
+- 재현은 클립보드를 건드리지 않고 메모리에서 했다. 같은 파일을 .NET `ReadAllText(..., UTF8)`로 읽은 정상 본문과 비교했다. 실행 시각 2026-12-06 16:19:45 +0900(이 세션, PowerShell 도구 호출 시각).
+
+재현 명령과 출력 원문(일부 줄만 출력하게 했고 나머지는 고치지 않았다):
+
+```powershell
+$f = "db\migrations\0001_profiles.sql"
+"PowerShell 버전: $($PSVersionTable.PSVersion)"
+"기본 ANSI 코드페이지: $([Console]::OutputEncoding.CodePage) / 시스템 ANSI: $([System.Text.Encoding]::Default.CodePage)"
+$bytes = [IO.File]::ReadAllBytes((Resolve-Path $f))
+"파일 앞 3바이트(BOM 여부): " + (($bytes[0..2] | ForEach-Object { '{0:X2}' -f $_ }) -join ' ')
+$정상 = [IO.File]::ReadAllText((Resolve-Path $f), [Text.Encoding]::UTF8)
+$옛명령 = Get-Content $f -Raw
+$새명령 = Get-Content $f -Raw -Encoding UTF8
+"옛 명령(-Encoding 없음) = 정상 본문?  " + ($옛명령 -ceq $정상)
+"새 명령(-Encoding UTF8) = 정상 본문?  " + ($새명령 -ceq $정상)
+$줄 = ($옛명령 -split "`n" | Where-Object { $_ -match 'comment on table' }) 
+"옛 명령 결과의 한 줄: " + ($옛명령 -split "`n" | Select-String 'comment on table' | Select-Object -First 1).Line
+"새 명령 결과의 한 줄: " + ($새명령 -split "`n" | Select-String 'comment on table' | Select-Object -First 1).Line
+```
+
+출력:
+
+```text
+PowerShell 버전: 5.1.26100.9711
+기본 ANSI 코드페이지: 65001 / 시스템 ANSI: 949
+파일 앞 3바이트(BOM 여부): 2D 2D 20
+옛 명령(-Encoding 없음) = 정상 본문?  False
+새 명령(-Encoding UTF8) = 정상 본문?  True
+옛 명령 결과의 한 줄: comment on table public.qz_profiles is '?ъ슜?먮퀎 ?쒖떆 ?대쫫怨???븷(怨듦퀬 2.7.3??쓽 ?꾩닔 ?뚯씠釉?';
+새 명령 결과의 한 줄: comment on table public.qz_profiles is '사용자별 표시 이름과 역할(공고 2.7.3항의 필수 테이블)';
+```
+
+해석: 「옛 명령」은 한글이 깨진 글자(`?ъ슜?먮퀎 ...`)를 만들고 정상 본문과 같지 않다(`False`). `-Encoding UTF8`을 붙인 명령은 정상 본문과 같다(`True`). 한글이 깨진다는 사용자 보고와 같은 현상을 재현한 것이다. 사용자의 캡처를 클로드는 보지 못했으므로, 캡처 속 글자가 이 출력과 글자까지 같은지는 확인하지 않았다.
+
+### 클로드가 틀렸다는 증거
+
+- 그 응답이 나온 턴은 사용자의 입력 「SQL Editor에 직접」(2026-12-06T07:03:20Z, 16:03:20 +0900)부터 응답(07:07:45Z, 16:07:45 +0900)까지다. 대화 기록(`eadb50c6-6f58-462c-9a66-b0aebb93ad35.jsonl`)에서 이 턴의 도구 호출 49개를 확인했다. 복사 명령(`Get-Content`, `Set-Clipboard`)을 실행하거나 인코딩을 확인한 호출은 **없다**(「Encoding」이라는 글자에 걸린 4건은 모두 `PYTHONIOENCODING` 환경 변수다). 즉 명령을 실행해 보지 않고 안내했고, 그 응답은 이 명령을 확인하지 못했다는 말을 하지 않았다(응답이 확인하지 못했다고 밝힌 것은 SQL 자체가 DB에서 실행되는지였고, 복사 명령은 아니었다).
+- 틀리게 만든 판이 든 커밋은 없다(안내는 대화에만 있었고 저장소 문서에는 없었다).
+- 사용자 캡처: 깨진 SQL 화면과 Success 화면(사용자 보관).
+
+### 규칙을 알린 곳
+
+- 프로젝트 `CLAUDE.md`의 「지켜야 할 것」 마지막 불릿(「동작은 실제로 실행해서 확인하고, 확인하지 못한 부분은 그렇다고 말한다」). 이 문구가 들어온 커밋은 `8ef717a`(2026-12-05 19:41:15 +0900)다. 알린 시각이 틀린 시각보다 앞선다.
+- 공고에서 온 규칙이 아니다. 이 사례를 보고서 3.3절 5번에 쓸지는 공고 규칙과의 연결이 없다는 점을 보고 판단해야 한다.
+
+### 고친 곳
+
+- 문서: `docs/PLAN.md` 7.1절에 「SQL 복사 명령」 구현 메모를 더했다. 명령에 `-Encoding UTF8`을 넣고 원인을 적었다. 커밋 `6e7e391`(2026-12-06 16:20:09 +0900).
+
+  ```powershell
+  Get-Content db\migrations\0001_profiles.sql -Raw -Encoding UTF8 | Set-Clipboard
+  ```
+
+- 이후 안내: Windows PowerShell 5.1에서 파일을 `Get-Content`로 읽거나 복사하는 명령에는 `-Encoding UTF8`을 붙인다. 안내하기 전에 실제로 실행해 확인하고, 확인하지 못했으면 그렇게 말한다.
+- 고치기 전 푸시와 배포 캡처(PLAN 6절 3번)는 해당이 없다. 틀린 곳이 배포된 앱이 아니라 대화 속 안내이고 저장소에 없었기 때문이다.
+- `CLAUDE.md`에는 이 규칙을 따로 더하지 않았다. 프로젝트 규칙으로 올릴지는 사용자가 정한다.
