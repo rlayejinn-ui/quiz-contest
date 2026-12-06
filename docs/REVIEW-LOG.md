@@ -352,3 +352,93 @@ PowerShell 버전: 5.1.26100.9711
 - 이후: 함수 실행 권한은 `qz_`로 거르지 않고 `public` 전체와 `get_advisors`로 확인한다. 걸렀다면 걸렀다고 보고에 적는다.
 - 고치기 전 푸시와 배포 캡처(PLAN 6절 3번)는 해당이 없다. 틀린 곳이 앱 코드가 아니라 조회 범위이고, 고치기 전 상태는 이 문서와 증거 파일에 원문으로 남아 있다.
 - 0002의 적용 결과와 적용 뒤 확인 결과는 사용자가 실행한 뒤 이 항목에 더한다.
+
+## 2026-12-06 실행하지 못해 문법을 확인하지 못한 확인용 SQL이 틀렸음(`operator is not unique: text || "char"`)
+
+클로드가 만든 `db/checks/0002_rls_auto_enable_check.sql`을 사용자가 SQL Editor에서 실행하자 오류가 났다. 이 파일은 커밋 당시 「문법을 확인하지 못했다」고 이미 밝혔고(이 문서 위쪽 「`qz_`로 거른 조회가 `rls_auto_enable`을 놓침」의 「확인하지 못한 것」), 실제로 틀린 곳이 있었다. 임시 테이블을 만들기 전에 난 오류라 DB는 바뀌지 않았다(사용자 보고).
+
+### 고치기 전 상태
+
+- 틀린 파일: `db/checks/0002_rls_auto_enable_check.sql`(커밋 `ebd5ab4`, 2026-12-06 16:54:34 +0900). 틀린 줄:
+
+  ```sql
+  select string_agg(evtname || '=' || evtenabled, ', ') into v_이벤트트리거
+    from pg_event_trigger where evtfoid = 'public.rls_auto_enable()'::regprocedure;
+  ```
+
+- 사용자가 알려 준 오류(사용자가 입력한 그대로이며, 클로드는 오류 화면을 보지 못했다. `...`는 사용자가 줄인 부분이다):
+  - `ERROR 42725: operator is not unique: text || "char"`
+  - `QUERY: select string_agg(evtname || '=' || evtenabled, ', ') from pg_event_trigger ...`
+- 오류 화면의 시각: **사용자가 알려 주지 않았고 클로드는 화면을 보지 못했다.** 이 오류를 알리는 사용자의 메시지가 대화에 들어온 시각이 2026-12-06 17:02:28 +0900(대화 기록의 타임스탬프)이다. 화면에 찍힌 시각이 필요하면 사용자의 캡처로 채운다.
+
+### 원인(클로드가 재현)
+
+- `pg_event_trigger.evtname`은 `name`, `evtenabled`는 `"char"` 형이다. `name || '='`는 `text`가 되고, `text || "char"`는 후보 연산자를 하나로 고를 수 없어서 `42725`가 난다(HINT 원문: `Could not choose a best candidate operator`). 같은 식의 `text || boolean`, `text || bigint`는 아래 모의 실행에서 문제가 없었다. 후보 연산자가 정확히 무엇인지는 확인하지 않았다.
+- 재현: 호출 2026-12-06 17:03:12 +0900, 읽기 전용 `execute_sql`(`select`만이라 데이터를 바꾸지 않는다). 쿼리와 오류 원문:
+
+  ```sql
+  select (select string_agg(evtname || '=' || evtenabled, ', ') from pg_event_trigger where evtfoid = 'public.rls_auto_enable()'::regprocedure) as 원래_식_오류가_나야_함;
+  ```
+
+  ```text
+  ERROR:  42725: operator is not unique: text || "char"
+  LINE 1: select (select string_agg(evtname || '=' || evtenabled, ', ') from pg_event_trigger where evtfoid = 'public.rls_auto_enable()'::regprocedure) as 원래_식_오류가_나야_함;
+                                                   ^
+  HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+  ```
+
+  사용자가 본 오류와 같은 번호(`42725`)와 같은 문구다.
+
+### 클로드가 틀렸다는 증거
+
+- 이 쿼리는 `select`만으로 미리 시험할 수 있었다. 커밋 전에 읽기 전용 연결로 쓰는 문장을 뺀 모의 실행을 하지 않았다. 대신 쓰는 문장이 든 전체 SQL을 읽기 전용 연결로 보내려다 권한 분류기에 막혔고(16:54), 우회하지 않고 「문법을 확인하지 못했다」고 보고하는 데서 멈췄다. 막힌 뒤에 `select`만 쓰는 모의 실행으로 바꿔 시험해 보지 않은 것은 클로드의 빈틈이다.
+- 같은 호출들의 시각은 대화 기록의 타임스탬프다: 2026-12-06 16:54:06(`0002` 확인 SQL 전체, 거부됨), 16:54:10(가드 확인 SQL, 읽기 전용 오류로 멈춤).
+
+### 고친 곳
+
+- 문서(먼저): 커밋 `f14f2a8`(2026-12-06 17:03:27 +0900) — `docs/PLAN.md` 7.1절에 오류와 규칙(`||`에 `name`, `"char"`, `oid`, 배열을 그대로 넣지 않고 `::text`를 붙인다. 문법을 실행으로 확인하지 못한 SQL은 그렇다고 적고, 가능하면 읽기 전용 모의 실행으로 형 변환부터 확인한다)을 적었다.
+- SQL: 커밋 `e8de909`(2026-12-06 17:03:37 +0900) — `db/checks/0002_rls_auto_enable_check.sql`의 해당 줄을 `string_agg(evtname::text || '=' || evtenabled::text, ', ')`로 바꾸고 이유를 주석으로 달았다.
+- 같은 종류의 모호한 곳이 더 없는지 두 확인 SQL의 모든 `||`, 형 변환, 함수 호출을 살폈다. `text || boolean`, `text || bigint`, `text || text`는 `||`가 처리하므로 그대로 두었다. `has_function_privilege('anon', 'public.rls_auto_enable()', 'execute')`와 `'...'::regprocedure`, `to_regclass`, `gen_random_uuid()`도 고칠 곳이 아니다. 이 판단을 말만이 아니라 실행으로 확인했다(아래).
+
+### 고친 뒤의 읽기 전용 모의 실행(원문)
+
+실제 쓰는 문장(`create table`, `update`, `delete`)은 읽기 전용 연결에서 실행할 수 없으므로 그 줄을 빼거나 같은 모양의 모의 문장으로 바꿔 보냈다. 형 변환과 문자열 조립, `get diagnostics` 같은 나머지는 실제 파일과 같다. **쓰는 문장 자체의 동작은 이 모의 실행으로 확인한 것이 아니다.**
+
+- 호출 2026-12-06 17:03:08 +0900, 0002 확인 SQL에서 `create table` 두 문장을 빼고 `v_rls1 := true; v_rls2 := null;`로 모의(고친 `::text` 줄 포함). 결과 원문:
+
+  ```text
+  ERROR:  P0001: qz:확인:모두 롤백됨(데이터는 바뀌지 않았다).
+  실행 가능 anon=false, authenticated=false, service_role=false, postgres=true
+  함수 권한 목록={postgres=X/postgres}
+  이 함수를 부르는 이벤트 트리거=ensure_rls=O (O는 켜짐)
+  새 테이블(CREATE TABLE)의 RLS=true
+  새 테이블(CREATE TABLE AS)의 RLS=(테이블 없음)
+  기대: anon, authenticated, service_role은 false, postgres는 true, 두 새 테이블의 RLS는 true
+  CONTEXT:  PL/pgSQL function inline_code_block line 34 at RAISE
+  ```
+
+  (마지막 두 줄의 RLS 값은 모의 값이다. 앞의 네 줄은 실제 조회 결과다.)
+- 호출 17:03:11 +0900, 가드 확인 SQL에서 `update`·`delete` 자리를 `perform`과 `raise exception`으로 모의. 결과 원문:
+
+  ```text
+  ERROR:  P0001: qz:확인:모두 롤백됨(데이터는 바뀌지 않았다).
+  대조군(표시 이름을 같은 값으로 갱신): 갱신된 행 1개, 오류 없음(기대: 1개)
+  역할 변경: 거부됨 → qz:막힘:역할은 바꿀 수 없습니다
+  삭제: 거부되지 않음(지워진 행 1개) ← 문제
+  기대: 대조군은 1개, 세 시도 모두 「거부됨」이고 문구는 각각 「qz:막힘:역할은 바꿀 수 없습니다」, 「qz:막힘:사용자 번호는 바꿀 수 없습니다」, 「qz:막힘:프로필은 지울 수 없습니다」
+  CONTEXT:  PL/pgSQL function inline_code_block line 30 at RAISE
+  ```
+
+  「삭제: 거부되지 않음 … ← 문제」 줄은 모의 문장(`perform 1`)이 일부러 거부하지 않게 쓰여서 나온 것이며 실제 트리거의 결과가 아니다. 이 모의 실행이 보여 주는 것은 문자열 조립과 `get stacked diagnostics`, `get diagnostics`의 형 처리에 오류가 없다는 점이다.
+- 호출 17:03:13 +0900, 읽기 전용: 0002가 이미 적용된 상태다. `anon`, `authenticated`의 `rls_auto_enable()` 실행이 모두 `false`, `proacl = {postgres=X/postgres}`.
+
+### 확인하지 못한 것
+
+- 고친 0002 확인 SQL을 SQL Editor에서 끝까지 실행한 결과(새 테이블 두 개에 RLS가 켜지는지). 사용자가 다시 실행해야 한다.
+- 가드 확인 SQL의 실제 `update`·`delete` 결과(트리거 거부). 아직 사용자가 실행하지 않았다.
+- 0002를 사용자가 언제 어떻게 적용했는지. 적용된 상태인 것만 읽기 전용 조회로 확인했다.
+
+### 규칙을 알린 곳
+
+- 프로젝트 `CLAUDE.md`의 「지켜야 할 것」 마지막 불릿(「확인하지 못한 부분은 그렇다고 말한다」). 이번에는 확인하지 못했다고 밝힌 것은 지켰으나, 시험할 수 있는 부분(`select`만 쓰는 식)을 시험하지 않았다.
+- 공고의 규칙에서 온 것은 아니다. 보고서 3.3절 5번에 쓸지는 이 점을 보고 판단한다.
