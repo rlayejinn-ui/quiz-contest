@@ -295,3 +295,60 @@ PowerShell 버전: 5.1.26100.9711
 - 이후 안내: Windows PowerShell 5.1에서 파일을 `Get-Content`로 읽거나 복사하는 명령에는 `-Encoding UTF8`을 붙인다. 안내하기 전에 실제로 실행해 확인하고, 확인하지 못했으면 그렇게 말한다.
 - 고치기 전 푸시와 배포 캡처(PLAN 6절 3번)는 해당이 없다. 틀린 곳이 배포된 앱이 아니라 대화 속 안내이고 저장소에 없었기 때문이다.
 - `CLAUDE.md`에는 이 규칙을 따로 더하지 않았다. 프로젝트 규칙으로 올릴지는 사용자가 정한다.
+
+## 2026-12-06 `qz_`로 거른 조회가 `rls_auto_enable`을 놓침(`get_advisors`로 뒤늦게 발견)
+
+클로드가 0001 적용 뒤의 함수 실행 권한을 조회하면서 `qz_`로 이름을 걸렀다. 그래서 `public` 스키마에 있는 Supabase 제공 함수 `rls_auto_enable()`이 `anon`과 `authenticated`에서 실행 가능하다는 점을 약 25분(16:19 → 16:44) 동안 보지 못했다. 코드의 오류가 아니라 **확인 범위를 줄인 조회**의 오류다. 이 함수를 직접 불러 보면 오류만 왔고 데이터는 오지 않았다(아래 「확인한 것」).
+
+### 놓친 조회
+
+- 세션: 제목 「PLAN 7.1절 진행」, `local_a7a7c968-837b-47ee-961f-49088a3613ef`. 도구 호출 시각은 대화 기록(`eadb50c6-6f58-462c-9a66-b0aebb93ad35.jsonl`)의 타임스탬프다.
+- 호출 2026-12-06 16:19:16 +0900, 이 문서 위쪽 「조회 6. 함수와 실행 권한」과 같은 쿼리. 마지막 조건이 `p.proname like 'qz\_%'`다.
+
+  ```sql
+  select p.proname, pg_get_function_identity_arguments(p.oid) as 인자, pg_get_function_result(p.oid) as 반환, p.prosecdef as security_definer, p.proconfig::text as 설정, p.proowner::regrole as 소유자, p.proacl::text as 함수권한, has_function_privilege('anon', p.oid, 'execute') as anon_실행, has_function_privilege('authenticated', p.oid, 'execute') as authenticated_실행, has_function_privilege('service_role', p.oid, 'execute') as service_role_실행 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'qz\_%' order by p.proname;
+  ```
+
+  결과 원문은 함수 2개(`qz_create_profile`, `qz_profiles_guard`)뿐이었다(위쪽 조회 6의 JSON). 같은 `qz\_%` 조건이 호출 2026-12-06 16:19:27 +0900의 조회(함수 본문 `md5`와 한글 포함 여부)에도 있었다.
+- 같은 날 15:45:36 +0900의 `list_tables`(`public`)는 테이블만 보여 주는 도구라 함수는 애초에 나오지 않았다.
+- 이 조회들의 쿼리는 사용자가 요청한 비교 대상(「`qz_create_profile` 함수와 실행 권한」)에 맞춘 것이다. 그런데 그 요청을 「0001 파일과 비교」로 좁혀 읽었고, 파일에 없는 객체가 `public`에 더 있는지는 보지 않았다. 결과를 보고하면서도 「`qz_` 함수만 조회했다」는 한계를 말하지 않았다. 이 문서 위쪽 표의 「함수」 칸이 `같음`인 것은 **0001 파일에 있는 함수만 비교했다는 뜻**이다.
+- 이 세션에서 `quiz-db-reviewer`를 돌리지 않았다(대화 기록에 서브에이전트 호출이 없다). `docs/TEST-PLAN.md`의 H-21 문구도 「모든 `qz_` 테이블…함수 실행 권한」으로 `qz_`에 한정돼 있었다(고친 곳 참조).
+
+### 발견한 과정
+
+- 2026-12-06 16:44:11 +0900, 단계 1의 DB 시험(TEST-PLAN H-21)을 하면서 `get_advisors`(`type=security`)를 불렀다. 경고(WARN) 2건이 나왔다(원문은 `report/evidence/stage1-db/mcp-readonly-2026-12-06T07-44Z.txt`).
+  - `anon_security_definer_function_executable`: `public.rls_auto_enable()`을 `anon`이 `/rest/v1/rpc/rls_auto_enable`로 실행할 수 있음
+  - `authenticated_security_definer_function_executable`: 같은 함수를 로그인한 사용자가 실행할 수 있음
+- 16:44:26 +0900 `qz_` 필터 없이 `public`의 모든 함수를 조회: `rls_auto_enable`은 `security_definer = true`, 소유자 `postgres`, `proacl = null`(권한 목록이 비어 있어 기본값 `PUBLIC` 실행), `anon_실행`·`authenticated_실행` 모두 `true`.
+- 같은 시각 `pg_event_trigger` 조회: 이벤트 트리거 `ensure_rls`(`ddl_command_end`, 태그 `CREATE TABLE`, `CREATE TABLE AS`, `SELECT INTO`)가 이 함수를 부른다. 16:45:22 +0900 `pg_get_functiondef`로 본문을 읽었다(새 `public` 테이블에 `enable row level security`를 실행하고 실패는 `RAISE LOG`만 한다). 모두 위 증거 파일에 원문이 있다.
+- 같은 날 16:45 +0900대에 돌린 시험(`tests/db/profiles.test.ts`, 커밋 `a793aa6`의 「H-02 보완」, 증거 `report/evidence/stage1-db/run-고치기전-a793aa6-2026-12-06T07-45-52-168Z.txt`)에서 publishable 키로 `POST /rest/v1/rpc/rls_auto_enable`을 부르면 응답이 `{"상태":400,"본문":{"code":"0A000","details":null,"hint":null,"message":"cannot display a value of type event_trigger"}}`였다. 데이터는 오지 않았다. 오류가 나는 이유는 확인하지 않았다.
+
+### 확인한 것과 확인하지 못한 것
+
+- 확인한 것: 위 조회와 시험의 원문. 그리고 `public` 스키마에 테이블을 만들 수 있는 역할은 `postgres`뿐이다(그래서 확인용 SQL은 `postgres`로만 시험한다). 호출 2026-12-06 16:5x +0900(0002 작성 중), 읽기 전용 `execute_sql`, 결과 원문(`rls_auto_enable_실행`은 0002 적용 전이라 모두 참):
+
+  ```sql
+  select r.rolname as 역할, has_schema_privilege(r.rolname, 'public', 'create') as public_스키마_create, has_schema_privilege(r.rolname, 'public', 'usage') as public_스키마_usage, has_function_privilege(r.rolname, 'public.rls_auto_enable()', 'execute') as rls_auto_enable_실행 from (values ('postgres'), ('anon'), ('authenticated'), ('service_role')) as r(rolname) order by 1;
+  ```
+
+  ```json
+  [{"역할":"anon","public_스키마_create":false,"public_스키마_usage":true,"rls_auto_enable_실행":true},{"역할":"authenticated","public_스키마_create":false,"public_스키마_usage":true,"rls_auto_enable_실행":true},{"역할":"postgres","public_스키마_create":true,"public_스키마_usage":true,"rls_auto_enable_실행":true},{"역할":"service_role","public_스키마_create":false,"public_스키마_usage":true,"rls_auto_enable_실행":true}]
+  ```
+- **확인하지 못한 것**
+  - 0002를 적용한 결과. 아직 적용하지 않았다. 사용자가 SQL Editor에서 실행해야 하고, 적용 뒤 `db/checks/0002_rls_auto_enable_check.sql`을 실행해 새 테이블에 RLS가 켜지는지 확인한다.
+  - `db/checks/0002_rls_auto_enable_check.sql`과 `db/migrations/0002_rls_auto_enable_revoke.sql`의 **문법**. 클로드의 연결은 읽기 전용이라 실행할 수 없고, 읽기 전용 연결로 구문 검사를 하려던 호출은 권한 분류기가 막았다(운영 DB에 쓰는 문장이 들어 있어서). 우회하지 않았다. 로컬에는 Postgres가 없다.
+  - `db/checks/0001_profiles_guard_check.sql`은 읽기 전용 연결로 한 번 보냈고 `cannot execute UPDATE in a read-only transaction`(첫 `update`, 파일의 13번째 줄 근처)에서 멈췄다. 그 앞까지 문법 오류는 없었다는 뜻이지, 트리거 거부를 확인한 것은 아니다. 읽기 전용이라 데이터는 바뀌지 않았다.
+  - 이 함수가 왜 직접 호출에서 오류가 나는지, 열어 둔 상태에서 악용 가능한 경로가 없는지는 확인하지 않았다. 닫는 쪽으로 정했다.
+
+### 규칙을 알린 곳
+
+- 프로젝트 `CLAUDE.md`의 「지켜야 할 것」 마지막 불릿(「확인하지 않은 것을 확인했다고 보고하지 않는다」「확인하지 못한 부분은 그렇다고 말한다」). 이 문구는 커밋 `8ef717a`(2026-12-05 19:41:15 +0900)에서 들어왔다.
+- 공고의 규칙에서 온 것은 아니다. 보고서 3.3절 5번에 쓸지는 이 점을 보고 판단한다.
+
+### 고친 곳
+
+- 문서(먼저): 커밋 `5a20907`(2026-12-06 16:52:37 +0900) — `docs/DESIGN.md` 4.1절에 「`qz_`가 아닌 `public` 함수도 닫는다」와 「확인 쿼리를 `qz_`로 거르지 않는다」, `docs/TEST-PLAN.md` H-21을 `public` 전체 함수와 `get_advisors` 전체로 고침, `docs/PLAN.md` 7.1절에 결정과 마이그레이션 0002를 적음.
+- 마이그레이션: 커밋 `ebd5ab4`(2026-12-06 16:54:34 +0900) — `db/migrations/0002_rls_auto_enable_revoke.sql`(`revoke execute on function public.rls_auto_enable() from public, anon, authenticated;`, 함수가 있을 때만), `db/checks/0002_rls_auto_enable_check.sql`(새 테이블에 RLS가 켜지는지, 전부 롤백), `db/checks/0001_profiles_guard_check.sql`(트리거 거부, 전부 롤백).
+- 이후: 함수 실행 권한은 `qz_`로 거르지 않고 `public` 전체와 `get_advisors`로 확인한다. 걸렀다면 걸렀다고 보고에 적는다.
+- 고치기 전 푸시와 배포 캡처(PLAN 6절 3번)는 해당이 없다. 틀린 곳이 앱 코드가 아니라 조회 범위이고, 고치기 전 상태는 이 문서와 증거 파일에 원문으로 남아 있다.
+- 0002의 적용 결과와 적용 뒤 확인 결과는 사용자가 실행한 뒤 이 항목에 더한다.
