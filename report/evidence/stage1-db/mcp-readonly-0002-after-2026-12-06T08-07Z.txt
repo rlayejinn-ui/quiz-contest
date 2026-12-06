@@ -1,0 +1,25 @@
+Supabase MCP 읽기 조회 원문(단계 1, 마이그레이션 0002와 확인 SQL 실행 뒤)
+세션: 제목 「PLAN 7.1절 진행」, local_a7a7c968-837b-47ee-961f-49088a3613ef
+연결: 읽기 전용(transaction_read_only = on), 프로젝트 zxglahtmdvfzohykvvgv
+아래 결과는 도구가 돌려준 원문을 세션 기록에서 스크립트로 옮긴 것이다. 줄이거나 고치지 않았다.
+===== 확인 SQL 실행 뒤 상태(임시 테이블 잔존, 프로필 5행, 0002 적용 상태) =====
+호출 시각: 2026-12-06 17:07:44 +0900
+도구: mcp__supabase__execute_sql
+입력: {"query":"select (select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname like 'qz\\_tmp\\_%') as 임시테이블_수, (select string_agg(display_name || ':' || role, ', ' order by display_name) from public.qz_profiles) as 프로필, (select count(*) from public.qz_profiles) as 행수, (select proacl::text from pg_proc where oid = 'public.rls_auto_enable()'::regprocedure) as 함수권한, has_function_privilege('anon', 'public.rls_auto_enable()', 'execute') as anon_실행, has_function_privilege('authenticated', 'public.rls_auto_enable()', 'execute') as authenticated_실행;"}
+----- 결과 원문 시작 -----
+[{"임시테이블_수":0,"프로필":"응시자1:player, 응시자2:player, 응시자3:player, 출제자1:setter, 출제자2:setter","행수":5,"함수권한":"{postgres=X/postgres}","anon_실행":false,"authenticated_실행":false}]
+----- 결과 원문 끝 -----
+===== 보안 권고(get_advisors, type=security) =====
+호출 시각: 2026-12-06 17:07:44 +0900
+도구: mcp__supabase__get_advisors
+입력: {"type":"security"}
+----- 결과 원문 시작 -----
+{"lints":[{"name":"rls_enabled_no_policy","title":"RLS Enabled No Policy","level":"INFO","facing":"EXTERNAL","categories":["SECURITY"],"description":"Detects cases where row level security (RLS) has been enabled on a table but no RLS policies have been created.","remediation":"https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy","count":1,"findings":[{"detail":"Table \\`public.qz_profiles\\` has RLS enabled, but no policies exist","metadata":{"name":"qz_profiles","type":"table","schema":"public"},"observed_at":"2026-12-06T08:07:38.613Z"}]},{"name":"auth_leaked_password_protection","title":"Leaked Password Protection Disabled","level":"WARN","facing":"EXTERNAL","categories":["SECURITY"],"description":"Leaked password protection is currently disabled.","remediation":"https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection","count":1,"findings":[{"detail":"Supabase Auth prevents the use of compromised passwords by checking against HaveIBeenPwned.org. Enable this feature to enhance security.","metadata":{"type":"auth","entity":"Auth"}}]}]}
+----- 결과 원문 끝 -----
+===== public 스키마의 모든 함수와 실행 권한(qz_ 필터 없음) =====
+호출 시각: 2026-12-06 17:08:09 +0900
+도구: mcp__supabase__execute_sql
+입력: {"query":"select p.proname, pg_get_function_identity_arguments(p.oid) as 인자, p.prosecdef as security_definer, p.proowner::regrole as 소유자, p.proacl::text as 함수권한, has_function_privilege('anon', p.oid, 'execute') as anon_실행, has_function_privilege('authenticated', p.oid, 'execute') as authenticated_실행, has_function_privilege('service_role', p.oid, 'execute') as service_role_실행 from pg_proc p where p.pronamespace = 'public'::regnamespace order by p.proname;"}
+----- 결과 원문 시작 -----
+[{"proname":"qz_create_profile","인자":"p_user uuid, p_name text, p_role text","security_definer":true,"소유자":"postgres","함수권한":"{postgres=X/postgres,service_role=X/postgres}","anon_실행":false,"authenticated_실행":false,"service_role_실행":true},{"proname":"qz_profiles_guard","인자":"","security_definer":false,"소유자":"postgres","함수권한":"{postgres=X/postgres}","anon_실행":false,"authenticated_실행":false,"service_role_실행":false},{"proname":"rls_auto_enable","인자":"","security_definer":true,"소유자":"postgres","함수권한":"{postgres=X/postgres}","anon_실행":false,"authenticated_실행":false,"service_role_실행":false}]
+----- 결과 원문 끝 -----

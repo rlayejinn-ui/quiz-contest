@@ -351,7 +351,7 @@ PowerShell 버전: 5.1.26100.9711
 - 마이그레이션: 커밋 `ebd5ab4`(2026-12-06 16:54:34 +0900) — `db/migrations/0002_rls_auto_enable_revoke.sql`(`revoke execute on function public.rls_auto_enable() from public, anon, authenticated;`, 함수가 있을 때만), `db/checks/0002_rls_auto_enable_check.sql`(새 테이블에 RLS가 켜지는지, 전부 롤백), `db/checks/0001_profiles_guard_check.sql`(트리거 거부, 전부 롤백).
 - 이후: 함수 실행 권한은 `qz_`로 거르지 않고 `public` 전체와 `get_advisors`로 확인한다. 걸렀다면 걸렀다고 보고에 적는다.
 - 고치기 전 푸시와 배포 캡처(PLAN 6절 3번)는 해당이 없다. 틀린 곳이 앱 코드가 아니라 조회 범위이고, 고치기 전 상태는 이 문서와 증거 파일에 원문으로 남아 있다.
-- 0002의 적용 결과와 적용 뒤 확인 결과는 사용자가 실행한 뒤 이 항목에 더한다.
+- 0002의 적용 결과와 적용 뒤 확인 결과는 이 문서 맨 끝의 「0002 적용과 확인 SQL 실행 결과」에 더했다.
 
 ## 2026-12-06 실행하지 못해 문법을 확인하지 못한 확인용 SQL이 틀렸음(`operator is not unique: text || "char"`)
 
@@ -442,3 +442,50 @@ PowerShell 버전: 5.1.26100.9711
 
 - 프로젝트 `CLAUDE.md`의 「지켜야 할 것」 마지막 불릿(「확인하지 못한 부분은 그렇다고 말한다」). 이번에는 확인하지 못했다고 밝힌 것은 지켰으나, 시험할 수 있는 부분(`select`만 쓰는 식)을 시험하지 않았다.
 - 공고의 규칙에서 온 것은 아니다. 보고서 3.3절 5번에 쓸지는 이 점을 보고 판단한다.
+
+## 2026-12-06 0002 적용과 확인 SQL 실행 결과(사용자가 실행, 클로드는 읽기 전용으로 사후 확인)
+
+위 두 사례(「`qz_`로 거른 조회가 `rls_auto_enable`을 놓침」, 「…연산자 모호 오류」)의 뒤를 잇는 기록이다. **이 절의 확인 SQL 결과는 사용자가 SQL Editor에서 직접 실행한 것이다. 클로드가 실행한 것이 아니고, 클로드는 사용자의 캡처 화면을 보지 못했다.** 아래 「사용자가 알려 준 결과」는 사용자가 대화에 입력한 문장 그대로다(2026-12-06 17:07:37 +0900, 대화 기록의 메시지 시각). 캡처 파일은 아직 `report/evidence/`에 넣지 않았다(사용자 보관).
+
+### 적용
+
+- 마이그레이션 0002(`db/migrations/0002_rls_auto_enable_revoke.sql`, 커밋 `ebd5ab4`)는 사용자가 SQL Editor에서 적용한 것으로 보인다. **사용자가 적용했다고 직접 말한 시각은 없다.** 클로드가 읽기 전용으로 처음 확인한 시각은 2026-12-06 17:03:13 +0900이고 그때 이미 `anon`, `authenticated`의 실행 권한이 `false`, 함수 권한이 `{postgres=X/postgres}`였다(위 사례의 「고친 뒤의 읽기 전용 모의 실행」 마지막 항목).
+
+### 사용자가 알려 준 결과(사용자 입력 원문, 클로드가 실행한 것이 아님)
+
+> 0002 확인과 가드 확인을 SQL Editor에서 실행했어. 둘 다 qz:확인:으로 시작하는 문구가 나왔어.
+> 0002 확인: 실행 권한 anon=false, authenticated=false, service_role=false, postgres=true. 함수 권한 목록={postgres=X/postgres}. 이벤트 트리거 ensure_rls=O. CREATE TABLE과 CREATE TABLE AS 둘 다 RLS=true.
+> 가드 확인: 대조군 갱신 1개 오류 없음. 역할 변경, 사용자 번호 변경, 삭제가 각각 qz:막힘:역할은 바꿀 수 없습니다, qz:막힘:사용자 번호는 바꿀 수 없습니다, qz:막힘:프로필은 지울 수 없습니다로 거부됨.
+
+기대값(각 SQL 끝의 「기대」 줄)과 비교하면 모두 같다.
+
+| 확인 | 기대 | 사용자가 알려 준 결과 | 같음 |
+|---|---|---|---|
+| `0002_rls_auto_enable_check.sql` 실행 권한 | `anon`, `authenticated`, `service_role` 거짓, `postgres` 참 | 거짓, 거짓, 거짓, 참 | 같음 |
+| 같은 파일, 함수 권한 목록 | `{postgres=X/postgres}`(0002 적용 결과) | `{postgres=X/postgres}` | 같음 |
+| 같은 파일, 이벤트 트리거 | `ensure_rls`가 켜져 있음(`O`) | `ensure_rls=O` | 같음 |
+| 같은 파일, 새 테이블의 RLS | `CREATE TABLE`, `CREATE TABLE AS` 모두 참 | 둘 다 `RLS=true` | 같음 |
+| `0001_profiles_guard_check.sql` 대조군 | 같은 값으로 갱신 1개, 오류 없음 | 1개, 오류 없음 | 같음 |
+| 같은 파일, 역할 변경 | `qz:막힘:역할은 바꿀 수 없습니다`로 거부 | 같은 문구로 거부 | 같음 |
+| 같은 파일, 사용자 번호 변경 | `qz:막힘:사용자 번호는 바꿀 수 없습니다`로 거부 | 같은 문구로 거부 | 같음 |
+| 같은 파일, 삭제 | `qz:막힘:프로필은 지울 수 없습니다`로 거부 | 같은 문구로 거부 | 같음 |
+
+- 두 SQL의 문구가 `qz:확인:`으로 시작했다는 것은 안에서 일부러 낸 마지막 오류가 나왔다는 뜻이다. 그래서 안에서 한 일은 모두 롤백됐다(`postgres` 역할로 실행).
+- 이 결과로 PLAN 7.1절의 「`qz_profiles_guard` 트리거 거부」(이전에 확인하지 못한 항목)와 「0002 적용 뒤 RLS 자동 켜기가 계속 동작하는가」가 확인됐다. 단, 근거는 사용자가 알려 준 결과이고 화면 캡처는 클로드가 보지 못했다.
+
+### 클로드가 읽기 전용으로 직접 한 사후 확인(원문: `report/evidence/stage1-db/mcp-readonly-0002-after-2026-12-06T08-07Z.txt`)
+
+호출 시각은 모두 2026-12-06 17:07:44~17:08:09 +0900이고 연결은 읽기 전용이다. 이 조회들은 위 확인 SQL이 데이터를 남기지 않았는지와 0002의 효과를 별도로 본 것이다.
+
+- 임시 테이블이 남았는지: `public`의 `qz_tmp_%` 테이블이 0개.
+- `qz_profiles`가 그대로인지: 5행, `응시자1:player, 응시자2:player, 응시자3:player, 출제자1:setter, 출제자2:setter`. 가드 확인 SQL이 응시자1 행을 건드리는 시도를 했지만 바뀐 것이 없다.
+- 0002의 효과: `rls_auto_enable()`의 `proacl = {postgres=X/postgres}`, `anon`·`authenticated` 실행 `false`.
+- `qz_` 필터 없이 `public`의 모든 함수(`qz_create_profile`, `qz_profiles_guard`, `rls_auto_enable`)를 조회: `anon`·`authenticated`가 실행할 수 있는 함수는 없고, `service_role`만 `qz_create_profile`을 실행한다.
+- `get_advisors`(보안) 다시 조회: 이전의 `anon_security_definer_function_executable`과 `authenticated_security_definer_function_executable` 경고가 사라졌다. 남은 항목은 `qz_profiles`의 `rls_enabled_no_policy`(INFO, 설계대로)와 Auth의 `auth_leaked_password_protection`(WARN, 설정 항목이며 요금제에서 쓸 수 있는지는 확인하지 않았다).
+
+### 확인하지 못한 것
+
+- 사용자의 캡처 화면(클로드는 보지 못했다)과 클로드가 읽은 결과가 글자까지 같은지는 확인하지 않았다. 확인 SQL의 결과는 사용자가 입력한 문장을 그대로 믿은 것이다. 임시 테이블이 남지 않은 것과 프로필 5행이 그대로인 것은 클로드가 따로 읽어서 확인했다.
+- 0002를 적용하지 않은 상태에서 새 테이블의 RLS가 켜졌는지(적용 전후 비교)는 하지 않았다. 확인은 적용 뒤의 상태만 본 것이다.
+- 확인 SQL 안의 `create table`이 `rls_auto_enable()`의 이벤트 트리거를 통해 RLS를 켠 것이 맞는지는 사용자가 알려 준 `RLS=true`로만 알 수 있다. 이 SQL의 임시 테이블은 기본값으로 RLS가 꺼져 있으므로 `true`는 이벤트 트리거가 일했다는 뜻으로 읽었다(수동으로 켜는 문장은 SQL에 없다).
+- `authenticated`(채점용 계정 JWT)로 같은 호출이 거부되는지는 여전히 확인하지 않았다(PLAN 7.1절, `tests/db/profiles.test.ts`의 `todo`).
