@@ -82,7 +82,9 @@ flowchart LR
   - `anon`과 `authenticated`에는 아무것도 주지 않는다. 자동 부여가 꺼져 있어도 위의 `revoke`는 그대로 둔다(자동 부여 설정이 바뀌거나 다른 경로로 권한이 붙은 경우에 대비한 두 번째 방어선).
   - 함수는 이 설정과 상관없이 기본으로 `PUBLIC`에 실행 권한이 붙으므로 위의 `revoke execute`는 꼭 필요하다.
   - 마이그레이션을 적용한 뒤 `has_table_privilege`, `has_function_privilege`로 의도한 권한만 있는지 조회해 확인한다(권한이 모자라면 서버 코드가 「permission denied」로 실패한다).
-- 확인 방법(보고서 3.3절 4번의 Supabase MCP 대화 화면): 테이블별 `relrowsecurity`, `pg_policies`, `has_table_privilege('anon', ...)`, `has_function_privilege('anon', ...)`를 조회한다. 그리고 publishable 키로 `/rest/v1/qz_*`와 `/rest/v1/rpc/qz_*`를 직접 호출해 거부되는지 확인한다.
+  - **`qz_`가 아닌 `public` 함수도 닫는다(2026-12-06 `get_advisors`로 발견).** 「새 테이블에 RLS 자동 켜기」 설정이 `public.rls_auto_enable()`(이벤트 트리거 `ensure_rls`가 부르는 `SECURITY DEFINER` 함수, 소유자 `postgres`)을 만들어 두었고, 권한이 비어 있어 기본값대로 `PUBLIC`(곧 `anon`, `authenticated`)이 `/rest/v1/rpc/rls_auto_enable`로 부를 수 있었다. 이 함수는 직접 부르면 오류만 오고 데이터는 오지 않았지만, 열어 둘 이유가 없다. 마이그레이션 0002가 `revoke execute on function public.rls_auto_enable() from public, anon, authenticated;`를 한다. 이벤트 트리거가 도는 데는 이 실행 권한이 필요 없다고 알려져 있으나 **적용 뒤 실제로 새 테이블에 RLS가 켜지는지** 롤백되는 SQL(`db/checks/0002_rls_auto_enable_check.sql`)로 확인한다. 설정을 껐다 켜면 함수가 다시 만들어질 수 있으므로(확인하지 않음) 그때는 실행 권한을 다시 조회한다.
+  - **확인 쿼리를 `qz_`로 거르지 않는다.** 함수 실행 권한은 `public` 스키마의 모든 함수를 조회하고, `get_advisors`(보안) 전체를 읽는다. `qz_`로만 거르면 Supabase가 만든 객체를 놓친다(REVIEW-LOG 2026-12-06 「qz_로 거른 조회가 rls_auto_enable을 놓침」).
+- 확인 방법(보고서 3.3절 4번의 Supabase MCP 대화 화면): 테이블별 `relrowsecurity`, `pg_policies`, `has_table_privilege('anon', ...)`를 조회하고, `has_function_privilege('anon', ...)`는 `public` 스키마의 모든 함수에 대해 조회하며 `get_advisors`(보안)를 함께 본다. 그리고 publishable 키로 `/rest/v1/qz_*`와 `/rest/v1/rpc/qz_*`를 직접 호출해 거부되는지 확인한다.
 
 ### 4.2 secret 키 사용 범위
 
@@ -449,6 +451,7 @@ src/
     testids.ts                   data-testid 상수
 db/
   migrations/                    적용한 SQL을 번호순으로 보관
+  checks/                        실행 뒤 전부 롤백되는 확인용 SQL(SQL Editor에서 사용자가 실행, 데이터를 바꾸지 않음)
   schema.sql                     마감 판(Supabase MCP로 내보낸 것)
 tests/                           Playwright 시험과 SQL 시험(문서로 분류됨, 14.1절)
 (순수 함수 시험은 소스 옆에 `*.test.ts`로 둠)

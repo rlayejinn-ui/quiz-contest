@@ -172,7 +172,7 @@
 | H-18 | 정답 공개 뒤 최소 노출 | 공개 뒤에도 외부인, 응시하지 않은 응시자, 다른 응시자가 정답과 남의 답안을 찾는다 | 자기 답안 행의 정답 외에는 보이지 않는다(PRD D18) | P |
 | H-19 | 이탈 기록 조작 | 이탈 횟수를 지정하는 요청, 줄이는 요청, 남의 응시나 제출한 응시에 기록 | 모두 거부되고 값은 1씩만 오른다 | S, P |
 | H-20 | 캐시와 헤더 | 사용자별 화면의 응답 헤더, 로그아웃 뒤 뒤로 가기 | 사용자별 화면이 공유 캐시에 남지 않고(`no-store` 또는 `private`), `nosniff`, 프레임 삽입 금지 헤더가 있다 | P |
-| H-21 | 접근 설정 직접 조회 | Supabase MCP로 `qz_` 모든 테이블의 `relrowsecurity`, `pg_policies`, 테이블 권한(`has_table_privilege('anon'/'authenticated', ...)`), 함수 실행 권한(`has_function_privilege`), 보안 권고(`get_advisors`) | 모든 `qz_` 테이블에서 RLS가 켜져 있고 정책이 없으며, `anon`과 `authenticated`의 테이블 권한과 함수 실행 권한이 없고 `service_role`만 실행한다. 보안 권고에 `qz_` 관련 치명 항목이 없다 | S |
+| H-21 | 접근 설정 직접 조회 | Supabase MCP로 `qz_` 모든 테이블의 `relrowsecurity`, `pg_policies`, 테이블 권한(`has_table_privilege('anon'/'authenticated', ...)`), 함수 실행 권한(`has_function_privilege`)은 **`qz_`로 거르지 않고 `public` 스키마의 모든 함수**에서 조회한다(Supabase가 만든 `rls_auto_enable` 포함). 보안 권고(`get_advisors`) 전체를 읽는다 | 모든 `qz_` 테이블에서 RLS가 켜져 있고 정책이 없으며, `anon`과 `authenticated`의 테이블 권한이 없다. `public` 스키마의 어떤 함수도 `anon`과 `authenticated`가 실행하지 못하고 `qz_` 함수는 `service_role`만 실행한다. 보안 권고에 `anon_security_definer_function_executable`과 `authenticated_security_definer_function_executable`이 없다(남는 경고는 사유를 적는다) | S |
 | H-22 | 저장소 점검 | `git grep`과 기록 검색으로 키 값, 실제 사람의 이름과 학번(본인 제외), 비밀번호 검색(PLAN 2.3절 명령). `tests/`와 `report/`의 캡처와 출력 파일도 검사 | 아무것도 나오지 않는다 | 명령 |
 
 - H-01~H-02의 요청은 `curl`이 아니라 시험 코드로 보내 응답 원문(상태 코드와 본문)을 증거 파일에 남긴다. **사용자 직접**: 같은 요청을 브라우저 콘솔에서 보내 거절되는 화면을 캡처한다(보고서의 거절 시험 화면, PLAN U7).
