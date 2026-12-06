@@ -24,7 +24,8 @@ begin
   v_owner   := has_function_privilege('postgres', 'public.rls_auto_enable()', 'execute');
   select coalesce(proacl::text, '(비어 있음)') into v_acl
     from pg_proc where oid = 'public.rls_auto_enable()'::regprocedure;
-  select string_agg(evtname || '=' || evtenabled, ', ') into v_이벤트트리거
+  -- evtname은 name, evtenabled는 "char" 형이라 ||에 그대로 넣으면 연산자가 모호하다(42725). ::text로 바꿔 잇는다.
+  select string_agg(evtname::text || '=' || evtenabled::text, ', ') into v_이벤트트리거
     from pg_event_trigger where evtfoid = 'public.rls_auto_enable()'::regprocedure;
 
   -- ② 새 테이블을 두 가지 방식으로 만든다(이벤트 트리거가 CREATE TABLE과 CREATE TABLE AS를 본다)
