@@ -37,6 +37,7 @@
 - 시험 코드는 이 값을 화면, 로그, 증거 파일에 출력하지 않는다. **시험은 어떤 경우에도 계정의 비밀번호를 바꾸지 않는다**(공고 3.2절 6번).
 - **마감 뒤에는 시험을 돌리지 않는다.** 시험은 대회와 응시 데이터를 만들며, 마감 뒤에는 Supabase에서 아무것도 바꾸면 안 된다(공고 1.1절).
 - **배포 앱의 로그인 칸에 계정 정보를 넣는 P 시험(`@계정`: H-15, T-03)은 사용자가 직접 돌린다**(2026-12-08 추가). 클로드는 실제 서비스의 로그인 칸에 이메일과 비밀번호를 넣지 않는다. 클로드는 이 시험 코드를 로컬 앱 + 가짜 Supabase의 가짜 계정으로만 돌려 코드가 동작하는지 확인한다. 이 시험은 실패해도 화면 캡처와 추적(trace)을 남기지 않는다(입력 칸의 이메일이 증거 파일에 남지 않게).
+- 계정 비밀번호로 Supabase에 로그인하는 S 시험(`tests/db/*.login.test.ts`: H-01·H-02의 `authenticated` 변형)도 같은 이유로 **사용자가 직접** 돌린다. 클로드가 돌리는 `npm run test:db`는 이 파일을 빼고 계정 변수도 읽지 않는다.
 
 ### 2.3 시험 데이터
 
@@ -70,7 +71,8 @@
 | 명령 | 내용 |
 |---|---|
 | `npm test` | V |
-| `npm run test:db` | S |
+| `npm run test:db` | S. `*.login.test.ts`는 뺌 |
+| `npm run test:db:login` | S 가운데 계정으로 로그인하는 시험만. **사용자 직접** 실행(2.2절) |
 | `npm run test:e2e:local` | E |
 | `npm run test:e2e` | P(짧은 시험). `@계정` 시험은 뺌. 설정은 `tests/e2e/playwright.config.ts` |
 | `npm run test:e2e:login` | P 가운데 `@계정` 시험만. **사용자 직접** 실행(2.2절) |
@@ -195,6 +197,7 @@
 | H-21 | 접근 설정 직접 조회 | Supabase MCP로 `qz_` 모든 테이블의 `relrowsecurity`, `pg_policies`, 테이블 권한(`has_table_privilege('anon'/'authenticated', ...)`), 함수 실행 권한(`has_function_privilege`)은 **`qz_`로 거르지 않고 `public` 스키마의 모든 함수**에서 조회한다(Supabase가 만든 `rls_auto_enable` 포함). 보안 권고(`get_advisors`) 전체를 읽는다 | 모든 `qz_` 테이블에서 RLS가 켜져 있고 정책이 없으며, `anon`과 `authenticated`의 테이블 권한이 없다. `public` 스키마의 어떤 함수도 `anon`과 `authenticated`가 실행하지 못하고 `qz_` 함수는 `service_role`만 실행한다. 보안 권고에 `anon_security_definer_function_executable`과 `authenticated_security_definer_function_executable`이 없다(남는 경고는 사유를 적는다) | S |
 | H-22 | 저장소 점검 | `git grep`과 기록 검색으로 키 값, 실제 사람의 이름과 학번(본인 제외), 비밀번호 검색(PLAN 2.3절 명령). `tests/`와 `report/`의 캡처와 출력 파일도 검사 | 아무것도 나오지 않는다 | 명령 |
 
+- H-01~H-02의 `authenticated` 변형(2026-12-08 추가): `TEST_SETTER1_EMAIL`·`TEST_SETTER1_PASSWORD`(출제자1)로 로그인해 얻은 JWT를 publishable 키와 함께 보낸다. 권한은 앱의 역할(출제자·응시자)이 아니라 DB 역할 `authenticated`에 붙으므로 계정 하나로 한다. **대조군**: 같은 JWT로 `/auth/v1/user`가 200이고 DB 역할이 `authenticated`여야 한다. 거부는 **403이고 오류 코드 `42501`**이어야 한다(JWT가 잘못되면 401이 되어 거부처럼 보이므로 구별한다). 쓰기 시도는 허용되더라도 값이 바뀌지 않게 만든다(자기 행의 역할을 지금 값 그대로, 없는 번호, 제약을 어기는 값). 끝나면 그 세션만 로그아웃한다. 토큰, 이메일, 사용자 번호는 출력하지 않는다.
 - H-01~H-02의 요청은 `curl`이 아니라 시험 코드로 보내 응답 원문(상태 코드와 본문)을 증거 파일에 남긴다. **사용자 직접**: 같은 요청을 브라우저 콘솔에서 보내 거절되는 화면을 캡처한다(보고서의 거절 시험 화면, PLAN U7).
 
 ## 8. 채점용 표지 점검(공고 2.6.11항)
