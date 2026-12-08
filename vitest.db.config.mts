@@ -10,27 +10,34 @@ const 필요한이름 = [
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   "SUPABASE_SECRET_KEY",
 ];
+// 계정으로 로그인하는 시험(`--mode login`, 사용자 직접 실행)에만 넘긴다.
+const 계정이름 = ["TEST_SETTER1_EMAIL", "TEST_SETTER1_PASSWORD"];
+const 로그인시험파일 = "tests/db/**/*.login.test.ts";
 
-function 환경값읽기(): Record<string, string> {
+function 환경값읽기(이름들: string[]): Record<string, string> {
   let 읽은값: Record<string, string> = {};
+  // 주소가 로컬(가짜 Supabase 예행연습)이면 실제 값이 섞이지 않게 `.env.local`을 읽지 않는다.
+  const 지정한주소 = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const 로컬 = Boolean(지정한주소) && ["127.0.0.1", "localhost"].includes(new URL(지정한주소!).hostname);
   try {
-    읽은값 = parseEnv(readFileSync(".env.local", "utf8")) as Record<string, string>;
+    if (!로컬) 읽은값 = parseEnv(readFileSync(".env.local", "utf8")) as Record<string, string>;
   } catch {
     // 파일이 없으면 프로세스 환경 변수만 쓴다(시험 코드가 값이 없으면 멈춘다).
   }
   const 결과: Record<string, string> = {};
-  for (const 이름 of 필요한이름) {
-    const 값 = 읽은값[이름] ?? process.env[이름];
+  for (const 이름 of 이름들) {
+    const 값 = process.env[이름] || 읽은값[이름];
     if (값) 결과[이름] = 값;
   }
   return 결과;
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   test: {
-    include: ["tests/db/**/*.test.ts"],
+    include: mode === "login" ? [로그인시험파일] : ["tests/db/**/*.test.ts"],
+    exclude: mode === "login" ? [] : [로그인시험파일],
     environment: "node",
-    env: 환경값읽기(),
+    env: 환경값읽기(mode === "login" ? [...필요한이름, ...계정이름] : 필요한이름),
     testTimeout: 30_000,
     // 한 파일 안의 시험은 위에서 아래로 차례로 돈다(앞 시험이 만든 상태를 뒤 시험이 본다).
     fileParallelism: false,
@@ -38,4 +45,4 @@ export default defineConfig({
     disableConsoleIntercept: true,
     reporters: ["verbose"],
   },
-});
+}));

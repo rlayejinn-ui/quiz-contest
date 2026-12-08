@@ -105,9 +105,7 @@ describe("H-01 publishable 키로 qz_profiles 직접 접근", () => {
     expect(거부상태).toContain(r.상태);
   });
 
-  // 로그인한 사용자의 JWT(authenticated)로 같은 요청을 보내는 변형은 채점용 계정의 비밀번호가 필요하다.
-  // `.env.local`의 TEST_* 변수가 채워지면 추가한다. 지금은 시험하지 않았다.
-  it.todo("authenticated(채점용 계정 JWT)로 같은 4가지 요청이 거부된다");
+  // 로그인한 사용자의 JWT(authenticated)로 보내는 변형은 profiles-auth.login.test.ts에 있다(사용자 직접 실행).
 });
 
 describe("H-02 publishable 키로 RPC 직접 호출", () => {
@@ -125,7 +123,6 @@ describe("H-02 publishable 키로 RPC 직접 호출", () => {
     expect(거부또는없음).toContain(r.상태);
   });
 
-  it.todo("authenticated(채점용 계정 JWT)로 같은 호출이 거부된다");
 });
 
 describe("H-02 보완: qz_가 아닌 public 함수(Supabase가 만든 rls_auto_enable)", () => {

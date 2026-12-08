@@ -63,6 +63,14 @@ createServer(async (요청, 응답) => {
 
   if (경로 === "/health") return 보내기(응답, 200, { ok: true });
 
+  // 실제 접근 설정처럼, publishable 키로 DB에 직접 오는 요청은 권한 오류다(로그인했으면 403, 아니면 401).
+  // FAKE_SUPABASE_OPEN은 db-login-rehearsal.mjs가 「열린 권한을 시험이 잡는가」를 볼 때만 쓴다.
+  if (경로.startsWith("/rest/v1/") && 요청.headers.apikey === process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    if (!process.env.FAKE_SUPABASE_OPEN) {
+      return 보내기(응답, 접속표.has(토큰) ? 403 : 401, { code: "42501", message: "permission denied" });
+    }
+  }
+
   // 깃허브 인증 왕복: 인증 화면 없이 새 사용자를 만들고 코드를 붙여 앱으로 돌려보낸다.
   if (경로 === "/auth/v1/authorize") {
     const 번호 = randomUUID();
