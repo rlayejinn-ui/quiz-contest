@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 // 커밋 번호 앞 7자리. 배포(Vercel)에서는 시스템 환경 변수로 들어오고, 로컬에서는 없다.
-const 커밋번호 = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local";
+const 커밋번호 = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "로컬";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
