@@ -1,0 +1,35 @@
+실행 시각: 2026-12-08T09:00:59.831Z
+이름표: 고치기전
+git log -1 --oneline: 3f1fd94 test: 배포 표지 점검과 비밀 값 검사 스크립트 추가
+git status --short:
+?? report/evidence/stage1-check/
+명령: node tests/checks/deploy-markers.mjs
+----- 출력 원문 시작 -----
+origin/main: 0512266
+깃허브에 기록된 배포 상태(Vercel):
+success
+Vercel: success Deployment has completed
+
+===== https://quiz-contest-two.vercel.app/ (로그인하지 않음) =====
+HTTP 200, 최종 주소 https://quiz-contest-two.vercel.app/
+build-sha=0512266 (origin/main과 같음)
+submitter=1931 김예진
+점검 코드의 콘솔 출력 원문:
+① 이 화면에 있는 공고 표지 7개: login-email, login-password, login-submit, login-github, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+필요한 표지 중 빠진 것: 없음
+
+===== https://quiz-contest-two.vercel.app/login (로그인하지 않음) =====
+HTTP 200, 최종 주소 https://quiz-contest-two.vercel.app/login
+build-sha=0512266 (origin/main과 같음)
+submitter=1931 김예진
+점검 코드의 콘솔 출력 원문:
+① 이 화면에 있는 공고 표지 7개: login-email, login-password, login-submit, login-github, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+필요한 표지 중 빠진 것: 없음
+
+판정: 통과
+----- 출력 원문 끝 -----
+종료 코드: 0

@@ -1,0 +1,53 @@
+실행 시각: 2026-12-08T09:00:56.038Z
+이름표: 고치기전
+git log -1 --oneline: 3f1fd94 test: 배포 표지 점검과 비밀 값 검사 스크립트 추가
+git status --short:
+(변경 없음)
+명령: npm run build && npm test
+----- 출력 원문 시작 -----
+
+> quiz-contest@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 22ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 209ms
+  Running TypeScript ...
+  Finished TypeScript in 1298ms ...
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/7) ...
+  Generating static pages using 8 workers (1/7) 
+  Generating static pages using 8 workers (3/7) 
+  Generating static pages using 8 workers (5/7) 
+✓ Generating static pages using 8 workers (7/7) in 94ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /auth/callback
+├ ƒ /login
+└ ƒ /profile/setup
+
+
+ƒ Proxy (Middleware)
+
+ƒ  (Dynamic)  server-rendered on demand
+
+
+> quiz-contest@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+
+ Test Files  4 passed (4)
+      Tests  36 passed (36)
+   Start at  18:00:59
+   Duration  128ms (import 49%, transform 19%, worker 16%, tests 15%, environment 1%)
+----- 출력 원문 끝 -----
+종료 코드: 0

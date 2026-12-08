@@ -1,0 +1,12 @@
+실행 시각: 2026-12-08T09:00:59.569Z
+이름표: 고치기전
+git log -1 --oneline: 3f1fd94 test: 배포 표지 점검과 비밀 값 검사 스크립트 추가
+git status --short:
+?? report/evidence/stage1-check/
+명령: node tests/checks/secrets.mjs
+----- 출력 원문 시작 -----
+명령: git grep -nE "sb_secret_[A-Za-z0-9_-]{10,}|sk-or-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}" -- . ":(exclude)docs/기말*"
+git grep 종료 코드: 1 (1이면 일치 없음)
+판정: 통과(값이 나오지 않음)
+----- 출력 원문 끝 -----
+종료 코드: 0
