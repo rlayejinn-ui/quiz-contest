@@ -1,5 +1,6 @@
 "use server";
 // 로그인, 로그아웃, 프로필 만들기의 서버 액션(DESIGN 8장).
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { 현재사용자 } from "@/lib/auth";
 import { 데이터베이스오류를문구로, 막힘, 실패 } from "@/lib/result";
@@ -56,5 +57,8 @@ export async function 프로필만들기(_이전: 폼상태, 폼: FormData): Pro
     p_role: 역할,
   });
   if (error) return { 문구: 데이터베이스오류를문구로(error) };
+  // 위쪽 안내(공통 레이아웃)의 표시 이름과 역할이 바뀌었다. 이 액션은 쿠키를 쓰지 않아 redirect만으로는
+  // 레이아웃이 다시 그려지지 않으므로 먼저 다시 그리게 한다(DESIGN 9.4절).
+  revalidatePath("/", "layout");
   redirect("/");
 }
