@@ -1,0 +1,24 @@
+실행 시각: 2026-12-08T08:44:42.989Z
+이름표: 고친뒤
+git log -1 --oneline: 0f78c65 docs: 위쪽 표시 결함의 고치기 전 Playwright 실행 원문을 증거로 저장
+git status --short:
+(변경 없음)
+명령: npm run test:e2e:local
+----- 출력 원문 시작 -----
+
+> quiz-contest@0.1.0 test:e2e:local
+> playwright test
+
+
+Running 3 tests using 1 worker
+
+{"시험":"E-01","서버액션_요청경로":"/profile/setup","상태":200,"x-action-revalidated":"1","x-action-redirect":"/;push","쿠키를_씀":false}
+  ok 1 tests\e2e-local\profile-header.spec.ts:40:1 › E-01 프로필을 만든 직후, 새로고침 없이 위쪽에 이름과 역할이 보인다 (460ms)
+  ok 2 tests\e2e-local\profile-header.spec.ts:46:1 › E-02 대조: 같은 흐름 뒤 새로고침하면 위쪽에 이름과 역할이 보인다 (330ms)
+{"시험":"E-03","서버액션_요청경로":"/login","상태":200,"x-action-revalidated":"1","x-action-redirect":"/;push","쿠키를_씀":true}
+{"시험":"E-03","서버액션_요청경로":"/","상태":200,"x-action-revalidated":"1","x-action-redirect":"/;push","쿠키를_씀":true}
+  ok 3 tests\e2e-local\profile-header.spec.ts:52:1 › E-03 이메일 로그인 직후에는 이름이 보이고 로그아웃 직후에는 사라진다 (261ms)
+
+  3 passed (5.9s)
+----- 출력 원문 끝 -----
+종료 코드: 0

@@ -567,3 +567,24 @@ PowerShell 버전: 5.1.26100.9711
 ### 아직 하지 않은 것
 
 - 원인 조사와 수정, 직접 실행한 재현 결과(「고치기전」 증거 파일), 수정 뒤의 재시험. 아래에 이어서 적는다.
+
+### 원인(고치기 전 코드를 실행해 확인)
+
+- 시험: `tests/e2e-local/profile-header.spec.ts`(E-01~E-03, TEST-PLAN 2.6절). 로컬에서 빌드한 앱에 시험용 가짜 Supabase를 붙이고 깃허브 모양의 인증 왕복부터 「시작하기」까지 같은 경로를 밟는다. **실제 Supabase, 실제 깃허브, 배포 환경을 거친 시험은 아니다.**
+- 고치기 전 실행: `node tests/evidence-run.mjs profile-header npm run test:e2e:local`, 커밋 `a51747b`(앱 코드는 `002fa1d`와 같다). 원문은 `report/evidence/profile-header/run-고치기전-a51747b-2026-12-08T08-44-06-505Z.txt`.
+  - E-01 실패. 위쪽 안내의 글이 `첫 화면로그아웃`(기대: `깃허브출제자 (출제자)`). 사용자가 본 화면과 같다.
+  - E-02(새로고침한 대조)는 통과. 프로필은 만들어졌고 위쪽 표시만 옛 상태였다는 뜻이다.
+  - 같은 실행이 기록한 서버 액션 응답: 프로필 만들기는 `x-action-revalidated` **없음**, 쿠키 안 씀. 로그인과 로그아웃은 `x-action-revalidated: 1`, 쿠키 씀.
+- 원인: 서버 액션의 `redirect`는 화면 안에서 이동한다. 공통 레이아웃(위쪽 안내)은 다시 그리라는 신호가 없으면 그대로 남는다. 로그인과 로그아웃은 쿠키를 쓰므로 Next.js가 레이아웃까지 다시 그리지만(`node_modules/next/dist/docs/app/getting-started/mutating-data.md`의 쿠키 설명), 프로필 만들기는 DB만 바꾸고 `revalidatePath`를 부르지 않았다. 채점용 계정 5개는 프로필이 이미 있어 이 액션을 거치지 않으므로, 앞서의 로그인 확인에서는 드러날 수 없었다.
+
+### 고친 곳과 고친 뒤 확인
+
+- 문서(먼저): 커밋 `13d6506` — `docs/DESIGN.md` 9.4절에 「위쪽에 보이는 값을 바꾸면서 쿠키를 쓰지 않는 액션은 이동 전에 `revalidatePath("/", "layout")`를 부른다」.
+- 코드: 커밋 `bf94625`(2026-12-08 17:44:39 +0900) — `프로필만들기`에 `revalidatePath("/", "layout")`를 `redirect("/")` 앞에 넣었다. 바꾼 앱 코드는 `src/app/auth/actions.ts` 한 파일이다.
+- 고친 뒤 실행: 원문은 `report/evidence/profile-header/run-고친뒤-0f78c65-2026-12-08T08-44-42-989Z.txt`(커밋 `0f78c65`는 `bf94625` 다음의 증거 저장 커밋이다). E-01~E-03 모두 통과. 프로필 만들기 응답이 `x-action-revalidated: 1`로 바뀌었다.
+- `npm run lint`, `typecheck`, `npm test`(36개), `npm run build`도 통과했다.
+
+### 아직 확인하지 못한 것
+
+- **배포 앱에서의 확인.** 이 수정은 아직 푸시하지 않았다. 배포가 끝난 뒤 프로필이 없는 새 계정으로 사용자가 직접 확인해야 한다(시험에 쓴 깃허브 계정은 이미 프로필이 있다).
+- 사용자의 증거 화면 4장은 아직 저장소에 없다.
