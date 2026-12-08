@@ -1,0 +1,30 @@
+실행 시각: 2026-12-08T09:27:03.233Z
+이름표: 고치기전
+git log -1 --oneline: 22bc3f6 docs: 1단계 배포 앱 시험 결과와 증거 파일을 기록
+git status --short:
+(변경 없음)
+명령: npm run test:e2e:login
+----- 출력 원문 시작 -----
+
+> quiz-contest@0.1.0 test:e2e:login
+> playwright test -c tests/e2e/playwright.config.ts --grep @계정
+
+대상: https://quiz-contest-two.vercel.app (HTTP 200)
+build-sha=22bc3f6, HEAD=22bc3f6
+origin/main=22bc3f6, 배포에 영향을 주는 파일은 로컬과 같음
+
+Running 2 tests using 1 worker
+
+있는 이메일 + 틀린 비밀번호: 로그인 요청 응답 1개, 입력값이 있는 곳 {"주소":false,"응답본문":false,"화면글":false,"콘솔":false}
+있는 이메일 + 틀린 비밀번호: 문구 「실패: 이메일이나 비밀번호가 맞지 않습니다」
+없는 이메일: 로그인 요청 응답 1개, 입력값이 있는 곳 {"주소":false,"응답본문":false,"화면글":false,"콘솔":false}
+없는 이메일: 문구 「실패: 이메일이나 비밀번호가 맞지 않습니다」
+  ✓  1 tests\e2e\h15-login.spec.ts:39:1 › H-15 틀린 비밀번호와 없는 이메일의 문구가 같고 입력값이 새지 않는다 @계정 (3.8s)
+① 이 화면에 있는 공고 표지 3개: logout, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+  ✓  2 tests\e2e\testids.spec.ts:64:1 › T-03 첫 화면, 출제자 로그인 @계정 (2.5s)
+
+  2 passed (8.8s)
+----- 출력 원문 끝 -----
+종료 코드: 0
