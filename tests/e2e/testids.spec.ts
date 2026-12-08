@@ -65,20 +65,18 @@ test("T-03 첫 화면, 출제자 로그인", { tag: "@계정" }, async ({ page }
   const 이메일 = 계정값("TEST_SETTER1_EMAIL");
   const 비밀번호 = 계정값("TEST_SETTER1_PASSWORD");
 
-  await page.goto("/login");
-  await 숨겨서채우기(page.getByTestId("login-email"), 이메일, "이메일");
-  await 숨겨서채우기(page.getByTestId("login-password"), 비밀번호, "비밀번호");
-  await page.getByTestId("login-submit").click();
-  const 로그인됨 = await page
-    .getByTestId("logout")
-    .waitFor({ timeout: 20_000 })
-    .then(
-      () => true,
-      () => false,
-    );
-  // 실패한 로그인 화면에는 입력한 값이 남아 있으므로 비운 뒤에 실패를 알린다.
-  if (!로그인됨) await page.goto("about:blank");
-  expect(로그인됨, "출제자 계정 로그인").toBe(true);
+  let 로그인됨 = false;
+  try {
+    await page.goto("/login");
+    await 숨겨서채우기(page.getByTestId("login-email"), 이메일, "이메일");
+    await 숨겨서채우기(page.getByTestId("login-password"), 비밀번호, "비밀번호");
+    await page.getByTestId("login-submit").click();
+    await page.getByTestId("logout").waitFor({ timeout: 20_000 });
+    로그인됨 = true;
+  } finally {
+    // 실패한 로그인 화면에는 입력한 값이 남아 있으므로 비운다(Playwright가 실패한 화면의 내용을 파일로 남긴다).
+    if (!로그인됨) await page.goto("about:blank");
+  }
 
   await page.goto("/");
   await expect(page.locator("header")).toContainText("(출제자)");
