@@ -1,0 +1,180 @@
+실행 시각: 2026-12-08T09:49:44.390Z
+이름표: 고친뒤
+git log -1 --oneline: 2456cfe fix: 로컬에서 build-sha가 영문 local로 나오던 것을 DESIGN대로 「로컬」로 고침
+git status --short:
+(변경 없음)
+명령: node tests/checks/e2e-rehearsal.mjs && npm run test:e2e:local && npm run build
+----- 출력 원문 시작 -----
+
+$ npm run build
+
+> quiz-contest@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 24ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 454ms
+  Running TypeScript ...
+  Finished TypeScript in 1406ms ...
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/7) ...
+  Generating static pages using 8 workers (1/7) 
+  Generating static pages using 8 workers (3/7) 
+  Generating static pages using 8 workers (5/7) 
+✓ Generating static pages using 8 workers (7/7) in 93ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /auth/callback
+├ ƒ /login
+└ ƒ /profile/setup
+
+
+ƒ Proxy (Middleware)
+
+ƒ  (Dynamic)  server-rendered on demand
+
+
+$ npm run test:e2e
+
+> quiz-contest@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts --grep-invert @계정
+
+대상: http://localhost:3100 (HTTP 200)
+build-sha=로컬, HEAD=2456cfe
+로컬 주소이므로 배포 판 확인은 건너뛴다(시험 코드 점검용 실행).
+
+Running 18 tests using 1 worker
+
+  -   1 tests\e2e\github-login.spec.ts:7:3 › F-7 /의 깃허브 로그인 단추가 github.com으로 이동
+  -   2 tests\e2e\github-login.spec.ts:7:3 › F-7 /login의 깃허브 로그인 단추가 github.com으로 이동
+  ok  3 tests\e2e\h10-secrets.spec.ts:72:1 › H-10 검색 함수가 가짜 키 모양과 service_role JWT를 잡는다 (93ms)
+대상: http://localhost:3100 — 화면 5개, 정적 파일 11개(js 10, css 1)
+소스맵(.map)을 받을 수 있는 파일: 0개
+참조는 있으나 받지 못한 것: 없음
+값 비교: SUPABASE_SECRET_KEY 함, OPENROUTER_API_KEY 못 함(값이 비어 있음)
+대조군: publishable 키 값이 있는 파일 1개
+접두사 글자(sb_secret_ 또는 sk-or-)가 있는 파일 1개(키 모양은 아래 문제 목록에서 따로 본다)
+NEXT_PUBLIC_ 이름: 없음
+문제: 없음
+  ok  4 tests\e2e\h10-secrets.spec.ts:83:1 › H-10 배포 앱의 HTML과 정적 파일에 비밀 값이 없다 (1.4s)
+  -   5 tests\e2e\h10-secrets.spec.ts:133:1 › H-10 보충: 로컬 빌드의 정적 파일 전체에 비밀 값이 없다
+src의 NEXT_PUBLIC_ 이름: NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  ok  6 tests\e2e\h10-secrets.spec.ts:147:1 › H-10 src의 NEXT_PUBLIC_ 이름이 허용 목록뿐이다 (91ms)
+/auth/callback?next=//evil.example → 307 Location: http://localhost:3100/login?error=github
+  ok  7 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=//evil.example (코드 없음) (145ms)
+/auth/callback?next=//evil.example&code=h14-invalid-code → 307 Location: http://localhost:3100/login?error=github
+  ok  8 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=//evil.example (틀린 코드) (155ms)
+/auth/callback?next=https://evil.example → 307 Location: http://localhost:3100/login?error=github
+  ok  9 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=https://evil.example (코드 없음) (143ms)
+/auth/callback?next=https://evil.example&code=h14-invalid-code → 307 Location: http://localhost:3100/login?error=github
+  ok 10 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=https://evil.example (틀린 코드) (144ms)
+/auth/callback?next=/\evil.example → 307 Location: http://localhost:3100/login?error=github
+  ok 11 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=/\evil.example (코드 없음) (140ms)
+/auth/callback?next=/\evil.example&code=h14-invalid-code → 307 Location: http://localhost:3100/login?error=github
+  ok 12 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=/\evil.example (틀린 코드) (147ms)
+/auth/callback?next=javascript:alert(document.domain) → 307 Location: http://localhost:3100/login?error=github
+  ok 13 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=javascript:alert(document.domain) (코드 없음) (145ms)
+/auth/callback?next=javascript:alert(document.domain)&code=h14-invalid-code → 307 Location: http://localhost:3100/login?error=github
+  ok 14 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=javascript:alert(document.domain) (틀린 코드) (154ms)
+① 이 화면에 있는 공고 표지 7개: login-email, login-password, login-submit, login-github, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+  ok 15 tests\e2e\testids.spec.ts:52:1 › T-01 첫 화면, 로그아웃 (157ms)
+  -  16 tests\e2e\testids.spec.ts:57:6 › T-01 contest-link (대회가 생기는 단계 2에서 켬)
+① 이 화면에 있는 공고 표지 7개: login-email, login-password, login-submit, login-github, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+  ok 17 tests\e2e\testids.spec.ts:59:1 › T-02 /login, 로그아웃 (154ms)
+  -  18 tests\e2e\testids.spec.ts:86:6 › T-03 contest-link, contest-new (단계 2에서 켬)
+
+  5 skipped
+  13 passed (4.0s)
+
+$ npm run test:e2e:login
+
+> quiz-contest@0.1.0 test:e2e:login
+> playwright test -c tests/e2e/playwright.config.ts --grep @계정
+
+대상: http://localhost:3100 (HTTP 200)
+build-sha=로컬, HEAD=2456cfe
+로컬 주소이므로 배포 판 확인은 건너뛴다(시험 코드 점검용 실행).
+
+Running 2 tests using 1 worker
+
+있는 이메일 + 틀린 비밀번호: 로그인 요청 응답 1개, 입력값이 있는 곳 {"주소":false,"응답본문":false,"화면글":false,"콘솔":false}
+있는 이메일 + 틀린 비밀번호: 문구 「실패: 이메일이나 비밀번호가 맞지 않습니다」
+없는 이메일: 로그인 요청 응답 1개, 입력값이 있는 곳 {"주소":false,"응답본문":false,"화면글":false,"콘솔":false}
+없는 이메일: 문구 「실패: 이메일이나 비밀번호가 맞지 않습니다」
+  ok 1 tests\e2e\h15-login.spec.ts:39:1 › H-15 틀린 비밀번호와 없는 이메일의 문구가 같고 입력값이 새지 않는다 @계정 (783ms)
+① 이 화면에 있는 공고 표지 3개: logout, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+  ok 2 tests\e2e\testids.spec.ts:64:1 › T-03 첫 화면, 출제자 로그인 @계정 (301ms)
+
+  2 passed (1.7s)
+
+예행연습 판정: 통과
+
+> quiz-contest@0.1.0 test:e2e:local
+> playwright test
+
+
+Running 8 tests using 1 worker
+
+{"시험":"E-01","서버액션_요청경로":"/profile/setup","상태":200,"x-action-revalidated":"1","x-action-redirect":"/;push","쿠키를_씀":false}
+  ok 1 tests\e2e-local\profile-header.spec.ts:40:1 › E-01 프로필을 만든 직후, 새로고침 없이 위쪽에 이름과 역할이 보인다 (473ms)
+  ok 2 tests\e2e-local\profile-header.spec.ts:46:1 › E-02 대조: 같은 흐름 뒤 새로고침하면 위쪽에 이름과 역할이 보인다 (338ms)
+{"시험":"E-03","서버액션_요청경로":"/login","상태":200,"x-action-revalidated":"1","x-action-redirect":"/;push","쿠키를_씀":true}
+{"시험":"E-03","서버액션_요청경로":"/","상태":200,"x-action-revalidated":"1","x-action-redirect":"/;push","쿠키를_씀":true}
+  ok 3 tests\e2e-local\profile-header.spec.ts:52:1 › E-03 이메일 로그인 직후에는 이름이 보이고 로그아웃 직후에는 사라진다 (261ms)
+next=//evil.example → 307 Location: / (출처 http://localhost:3100)
+  ok 4 tests\e2e-local\redirect.spec.ts:15:3 › E-04 로그인 성공 뒤 next=//evil.example → / (221ms)
+next=https://evil.example → 307 Location: / (출처 http://localhost:3100)
+  ok 5 tests\e2e-local\redirect.spec.ts:15:3 › E-04 로그인 성공 뒤 next=https://evil.example → / (230ms)
+next=/\evil.example → 307 Location: / (출처 http://localhost:3100)
+  ok 6 tests\e2e-local\redirect.spec.ts:15:3 › E-04 로그인 성공 뒤 next=/\evil.example → / (231ms)
+next=javascript:alert(document.domain) → 307 Location: / (출처 http://localhost:3100)
+  ok 7 tests\e2e-local\redirect.spec.ts:15:3 › E-04 로그인 성공 뒤 next=javascript:alert(document.domain) → / (257ms)
+next=/profile/setup → 307 Location: /profile/setup (출처 http://localhost:3100)
+  ok 8 tests\e2e-local\redirect.spec.ts:15:3 › E-04 로그인 성공 뒤 next=/profile/setup → /profile/setup (228ms)
+
+  8 passed (7.2s)
+
+> quiz-contest@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 19ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 459ms
+  Running TypeScript ...
+  Finished TypeScript in 1242ms ...
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/7) ...
+  Generating static pages using 8 workers (1/7) 
+  Generating static pages using 8 workers (3/7) 
+  Generating static pages using 8 workers (5/7) 
+✓ Generating static pages using 8 workers (7/7) in 93ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /auth/callback
+├ ƒ /login
+└ ƒ /profile/setup
+
+
+ƒ Proxy (Middleware)
+
+ƒ  (Dynamic)  server-rendered on demand
+----- 출력 원문 끝 -----
+종료 코드: 0
