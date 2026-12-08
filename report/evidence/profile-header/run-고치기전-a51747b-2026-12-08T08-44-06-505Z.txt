@@ -1,0 +1,54 @@
+실행 시각: 2026-12-08T08:44:06.505Z
+이름표: 고치기전
+git log -1 --oneline: a51747b test: 프로필 생성 직후의 위쪽 표시를 확인하는 Playwright 시험(E-01~E-03)과 가짜 Supabase 추가(고치기 전)
+git status --short:
+(변경 없음)
+명령: npm run test:e2e:local
+----- 출력 원문 시작 -----
+
+> quiz-contest@0.1.0 test:e2e:local
+> playwright test
+
+
+Running 3 tests using 1 worker
+
+{"시험":"E-01","서버액션_요청경로":"/profile/setup","상태":200,"x-action-revalidated":"(없음)","x-action-redirect":"/;push","쿠키를_씀":false}
+  x  1 tests\e2e-local\profile-header.spec.ts:40:1 › E-01 프로필을 만든 직후, 새로고침 없이 위쪽에 이름과 역할이 보인다 (5.5s)
+  ok 2 tests\e2e-local\profile-header.spec.ts:46:1 › E-02 대조: 같은 흐름 뒤 새로고침하면 위쪽에 이름과 역할이 보인다 (463ms)
+{"시험":"E-03","서버액션_요청경로":"/login","상태":200,"x-action-revalidated":"1","x-action-redirect":"/;push","쿠키를_씀":true}
+{"시험":"E-03","서버액션_요청경로":"/","상태":200,"x-action-revalidated":"1","x-action-redirect":"/;push","쿠키를_씀":true}
+  ok 3 tests\e2e-local\profile-header.spec.ts:52:1 › E-03 이메일 로그인 직후에는 이름이 보이고 로그아웃 직후에는 사라진다 (266ms)
+
+
+  1) tests\e2e-local\profile-header.spec.ts:40:1 › E-01 프로필을 만든 직후, 새로고침 없이 위쪽에 이름과 역할이 보인다 ────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('navigation')
+    Expected substring: "깃허브출제자 (출제자)"
+    Received string:    "첫 화면로그아웃"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('navigation') with timeout 5000ms
+      - waiting for getByRole('navigation')
+        14 × locator resolved to <nav>…</nav>
+           - unexpected value "첫 화면로그아웃"
+
+
+      41 |   서버액션기록(page, "E-01");
+      42 |   await 새계정으로_프로필까지(page);
+    > 43 |   await expect(page.getByRole("navigation")).toContainText(기대글);
+         |                                              ^
+      44 | });
+      45 |
+      46 | test("E-02 대조: 같은 흐름 뒤 새로고침하면 위쪽에 이름과 역할이 보인다", async ({ page }) => {
+        at C:\Users\User\Desktop\quiz-contest\tests\e2e-local\profile-header.spec.ts:43:46
+
+    Error Context: test-results\profile-header-E-01-프로필을-만든-직후-새로고침-없이-위쪽에-이름과-역할이-보인다\error-context.md
+
+  1 failed
+    tests\e2e-local\profile-header.spec.ts:40:1 › E-01 프로필을 만든 직후, 새로고침 없이 위쪽에 이름과 역할이 보인다 ─────────
+  2 passed (12.7s)
+----- 출력 원문 끝 -----
+종료 코드: 1
