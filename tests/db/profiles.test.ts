@@ -19,6 +19,12 @@ const 기대프로필: Record<string, string> = {
   응시자3: "player",
 };
 
+// 채점용 이름의 행만 읽는다. 새 가입 흐름을 시험한 계정의 프로필은 지울 수 없어 DB에 남으므로(REVIEW-LOG 2026-12-08)
+// 테이블 전체의 행 수를 가정하지 않는다. 다른 사람이 정한 표시 이름이 시험 출력에 남지 않게 하려는 것이기도 하다.
+const 채점용조회 = `/rest/v1/qz_profiles?select=display_name,role&order=display_name&display_name=in.(${Object.keys(기대프로필)
+  .map(encodeURIComponent)
+  .join(",")})`;
+
 type 키종류 = "publishable" | "secret";
 type 응답 = { 상태: number; 본문: unknown };
 
@@ -135,7 +141,7 @@ describe("H-02 보완: qz_가 아닌 public 함수(Supabase가 만든 rls_auto_e
 
 describe("R-01 secret 키(서버 코드의 권한)로 본 qz_profiles", () => {
   it("읽기는 된다: 열을 명시해 표시 이름과 역할만 읽고 채점용 프로필 5행이 맞다", async () => {
-    const r = await 보내기("R-01 GET", "secret", "GET", "/rest/v1/qz_profiles?select=display_name,role&order=display_name");
+    const r = await 보내기("R-01 GET", "secret", "GET", 채점용조회);
     expect(r.상태).toBe(200);
     const 행들 = r.본문 as { display_name: string; role: string }[];
     const 읽은표 = Object.fromEntries(행들.map((행) => [행.display_name, 행.role]));
@@ -217,8 +223,8 @@ describe("R-01 secret 키(서버 코드의 권한)로 본 qz_profiles", () => {
     expect(오류메시지(없는사용자.본문)).toBe("qz:막힘:로그인이 필요합니다");
   });
 
-  it("위 시험을 모두 거친 뒤에도 채점용 프로필 5행이 그대로다", async () => {
-    const r = await 보내기("R-01 시험 뒤 GET", "secret", "GET", "/rest/v1/qz_profiles?select=display_name,role&order=display_name");
+  it("위 시험을 모두 거친 뒤에도 채점용 프로필 5행이 그대로다(다른 계정의 행은 보지 않는다)", async () => {
+    const r = await 보내기("R-01 시험 뒤 GET", "secret", "GET", 채점용조회);
     expect(r.상태).toBe(200);
     const 행들 = r.본문 as { display_name: string; role: string }[];
     expect(Object.fromEntries(행들.map((행) => [행.display_name, 행.role]))).toEqual(기대프로필);
