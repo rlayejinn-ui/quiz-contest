@@ -10,7 +10,9 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "test:db": "vitest run --config vitest.db.config.mts",
-    "test:e2e:local": "playwright test"
+    "test:e2e:local": "playwright test",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts --grep-invert @계정",
+    "test:e2e:login": "playwright test -c tests/e2e/playwright.config.ts --grep @계정"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

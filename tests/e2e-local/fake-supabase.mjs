@@ -5,10 +5,13 @@ import { randomUUID } from "node:crypto";
 
 const 포트 = Number(process.env.FAKE_SUPABASE_PORT ?? 54399);
 
-// 프로필이 이미 있는 이메일 계정 하나(E-03). 시험 코드의 값과 같아야 한다. 이 가짜 서버 밖에서는 뜻이 없는 값이다.
-const 이메일계정 = { 번호: randomUUID(), 이메일: "player@fake.test", 비밀번호: "fake-password" };
-const 사용자들 = new Map([[이메일계정.번호, { 이메일: 이메일계정.이메일 }]]);
-const 프로필들 = new Map([[이메일계정.번호, { display_name: "시험응시자", role: "player" }]]);
+// 프로필이 이미 있는 이메일 계정들(E-03과 P 시험의 예행연습). 시험 코드의 값과 같아야 한다. 이 가짜 서버 밖에서는 뜻이 없는 값이다.
+const 이메일계정들 = [
+  { 번호: randomUUID(), 이메일: "player@fake.test", 비밀번호: "fake-password", 이름: "시험응시자", 역할: "player" },
+  { 번호: randomUUID(), 이메일: "setter@fake.test", 비밀번호: "fake-password", 이름: "시험출제자", 역할: "setter" },
+];
+const 사용자들 = new Map(이메일계정들.map((계정) => [계정.번호, { 이메일: 계정.이메일 }]));
+const 프로필들 = new Map(이메일계정들.map((계정) => [계정.번호, { display_name: 계정.이름, role: 계정.역할 }]));
 const 접속표 = new Map(); // access_token → 사용자 번호
 const 갱신표 = new Map(); // refresh_token → 사용자 번호
 const 인증코드 = new Map(); // code → 사용자 번호
@@ -78,7 +81,9 @@ createServer(async (요청, 응답) => {
     let 번호;
     if (방식 === "pkce") 번호 = 인증코드.get(본문.auth_code);
     if (방식 === "refresh_token") 번호 = 갱신표.get(본문.refresh_token);
-    if (방식 === "password" && 본문.email === 이메일계정.이메일 && 본문.password === 이메일계정.비밀번호) 번호 = 이메일계정.번호;
+    if (방식 === "password") {
+      번호 = 이메일계정들.find((계정) => 계정.이메일 === 본문.email && 계정.비밀번호 === 본문.password)?.번호;
+    }
     if (!번호) return 보내기(응답, 400, { code: "invalid_credentials", message: "Invalid login credentials" });
     return 보내기(응답, 200, 세션만들기(번호));
   }

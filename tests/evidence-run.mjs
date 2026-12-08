@@ -22,7 +22,13 @@ if (!사례번호 || !/^[A-Za-z0-9_-]+$/.test(사례번호) || 인자.length ===
 }
 
 function 실행(명령줄) {
-  const 결과 = spawnSync(명령줄, { shell: true, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const 결과 = spawnSync(명령줄, {
+    shell: true,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    // 시험이 실패 화면을 같은 증거 폴더에 저장할 수 있게 번호를 넘긴다(TEST-PLAN 9.2절).
+    env: { ...process.env, EVIDENCE_ID: 사례번호 },
+  });
   return {
     출력: (결과.stdout ?? "") + (결과.stderr ?? ""),
     종료코드: 결과.status ?? -1,
