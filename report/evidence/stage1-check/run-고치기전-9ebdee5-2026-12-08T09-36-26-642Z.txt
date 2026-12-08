@@ -1,0 +1,49 @@
+실행 시각: 2026-12-08T09:36:26.642Z
+이름표: 고치기전
+git log -1 --oneline: 9ebdee5 test: H-01·H-02의 로그인 사용자(authenticated) 변형 추가
+git status --short:
+?? "report/evidence/stage1-check/run-\352\263\240\354\271\230\352\270\260\354\240\204-44a275b-2026-12-08T09-36-16-769Z.txt"
+명령: npm run test:db
+----- 출력 원문 시작 -----
+
+> quiz-contest@0.1.0 test:db
+> vitest run --config vitest.db.config.mts
+
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+{"시험":"H-01 GET","키":"publishable","요청":"GET /rest/v1/qz_profiles?select=display_name,role","상태":401,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_profiles TO anon;","message":"permission denied for table qz_profiles"}}
+ ✓ tests/db/profiles.test.ts > H-01 publishable 키로 qz_profiles 직접 접근 > 읽기가 거부되고 행이 오지 않는다 943ms
+{"시험":"H-01 POST","키":"publishable","요청":"POST /rest/v1/qz_profiles","상태":401,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.qz_profiles TO anon;","message":"permission denied for table qz_profiles"}}
+ ✓ tests/db/profiles.test.ts > H-01 publishable 키로 qz_profiles 직접 접근 > 삽입이 거부된다(제약을 어기는 값이라 허용되더라도 행이 생기지 않는다) 79ms
+{"시험":"H-01 PATCH","키":"publishable","요청":"PATCH /rest/v1/qz_profiles?display_name=eq.%EC%9D%91%EC%8B%9C%EC%9E%901","상태":401,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.qz_profiles TO anon;","message":"permission denied for table qz_profiles"}}
+{"시험":"H-01 DELETE","키":"publishable","요청":"DELETE /rest/v1/qz_profiles?user_id=eq.00000000-0000-0000-0000-000000000000","상태":401,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, DELETE ON public.qz_profiles TO anon;","message":"permission denied for table qz_profiles"}}
+ ✓ tests/db/profiles.test.ts > H-01 publishable 키로 qz_profiles 직접 접근 > 갱신이 거부된다(역할을 지금 값 그대로 보내 허용되더라도 바뀌지 않는다) 74ms
+ ✓ tests/db/profiles.test.ts > H-01 publishable 키로 qz_profiles 직접 접근 > 삭제가 거부된다(없는 번호라 허용되더라도 지워지는 행이 없다) 62ms
+{"시험":"H-02 qz_create_profile","키":"publishable","요청":"POST /rest/v1/rpc/qz_create_profile","상태":401,"본문":{"code":"42501","details":null,"hint":null,"message":"permission denied for function qz_create_profile"}}
+{"시험":"H-02 qz_profiles_guard","키":"publishable","요청":"POST /rest/v1/rpc/qz_profiles_guard","상태":404,"본문":{"code":"PGRST202","details":"Searched for the function public.qz_profiles_guard without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.qz_profiles_guard without parameters in the schema cache"}}
+ ✓ tests/db/profiles.test.ts > H-02 publishable 키로 RPC 직접 호출 > qz_create_profile 호출이 거부된다(영번호라 허용되더라도 행이 생기지 않는다) 44ms
+ ✓ tests/db/profiles.test.ts > H-02 publishable 키로 RPC 직접 호출 > 트리거 함수 qz_profiles_guard는 직접 부를 수 없다 55ms
+{"시험":"H-02 rls_auto_enable","키":"publishable","요청":"POST /rest/v1/rpc/rls_auto_enable","상태":401,"본문":{"code":"42501","details":null,"hint":null,"message":"permission denied for function rls_auto_enable"}}
+ ✓ tests/db/profiles.test.ts > H-02 보완: qz_가 아닌 public 함수(Supabase가 만든 rls_auto_enable) > publishable 키로 직접 부르면 오류이고 어떤 데이터도 오지 않는다 49ms
+{"시험":"R-01 GET","키":"secret","요청":"GET /rest/v1/qz_profiles?select=display_name,role&order=display_name&display_name=in.(%EC%B6%9C%EC%A0%9C%EC%9E%901,%EC%B6%9C%EC%A0%9C%EC%9E%902,%EC%9D%91%EC%8B%9C%EC%9E%901,%EC%9D%91%EC%8B%9C%EC%9E%902,%EC%9D%91%EC%8B%9C%EC%9E%903)","상태":200,"본문":[{"display_name":"응시자1","role":"player"},{"display_name":"응시자2","role":"player"},{"display_name":"응시자3","role":"player"},{"display_name":"출제자1","role":"setter"},{"display_name":"출제자2","role":"setter"}]}
+ ✓ tests/db/profiles.test.ts > R-01 secret 키(서버 코드의 권한)로 본 qz_profiles > 읽기는 된다: 열을 명시해 표시 이름과 역할만 읽고 채점용 프로필 5행이 맞다 401ms
+{"시험":"R-01 PATCH role","키":"secret","요청":"PATCH /rest/v1/qz_profiles?display_name=eq.%EC%9D%91%EC%8B%9C%EC%9E%901","상태":403,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.qz_profiles TO service_role;","message":"permission denied for table qz_profiles"}}
+{"시험":"R-01 POST","키":"secret","요청":"POST /rest/v1/qz_profiles","상태":403,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.qz_profiles TO service_role;","message":"permission denied for table qz_profiles"}}
+{"시험":"R-01 DELETE","키":"secret","요청":"DELETE /rest/v1/qz_profiles?user_id=eq.00000000-0000-0000-0000-000000000000","상태":403,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT DELETE ON public.qz_profiles TO service_role;","message":"permission denied for table qz_profiles"}}
+ ✓ tests/db/profiles.test.ts > R-01 secret 키(서버 코드의 권한)로 본 qz_profiles > 테이블에 직접 쓰기는 모두 거부된다(갱신, 삽입, 삭제) 176ms
+{"시험":"R-01 RPC 재호출","키":"secret","요청":"POST /rest/v1/rpc/qz_create_profile {p_user:(응시자1의 번호), p_name:재호출시험, p_role:setter}","상태":400,"본문":{"code":"P0001","details":null,"hint":null,"message":"qz:막힘:이미 프로필이 있어 역할을 다시 고를 수 없습니다"}}
+{"시험":"R-01 RPC 잘못된 역할","키":"secret","요청":"POST /rest/v1/rpc/qz_create_profile","상태":400,"본문":{"code":"P0001","details":null,"hint":null,"message":"qz:막힘:역할을 고르세요"}}
+{"시험":"R-01 RPC 긴 이름","키":"secret","요청":"POST /rest/v1/rpc/qz_create_profile","상태":400,"본문":{"code":"P0001","details":null,"hint":null,"message":"qz:막힘:표시 이름은 1~20자여야 합니다"}}
+ ✓ tests/db/profiles.test.ts > R-01 secret 키(서버 코드의 권한)로 본 qz_profiles > qz_create_profile을 이미 프로필이 있는 사용자에게 다시 부르면 거부된다(역할도 못 바꾼다) 159ms
+{"시험":"R-01 RPC 없는 사용자","키":"secret","요청":"POST /rest/v1/rpc/qz_create_profile","상태":400,"본문":{"code":"P0001","details":null,"hint":null,"message":"qz:막힘:로그인이 필요합니다"}}
+{"시험":"R-01 시험 뒤 GET","키":"secret","요청":"GET /rest/v1/qz_profiles?select=display_name,role&order=display_name&display_name=in.(%EC%B6%9C%EC%A0%9C%EC%9E%901,%EC%B6%9C%EC%A0%9C%EC%9E%902,%EC%9D%91%EC%8B%9C%EC%9E%901,%EC%9D%91%EC%8B%9C%EC%9E%902,%EC%9D%91%EC%8B%9C%EC%9E%903)","상태":200,"본문":[{"display_name":"응시자1","role":"player"},{"display_name":"응시자2","role":"player"},{"display_name":"응시자3","role":"player"},{"display_name":"출제자1","role":"setter"},{"display_name":"출제자2","role":"setter"}]}
+ ✓ tests/db/profiles.test.ts > R-01 secret 키(서버 코드의 권한)로 본 qz_profiles > qz_create_profile의 입력 거부: 잘못된 역할, 너무 긴 이름, 없는 사용자 130ms
+ ✓ tests/db/profiles.test.ts > R-01 secret 키(서버 코드의 권한)로 본 qz_profiles > 위 시험을 모두 거친 뒤에도 채점용 프로필 5행이 그대로다(다른 계정의 행은 보지 않는다) 64ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  18:36:27
+   Duration  2.37s (tests 99%, transform 1%)
+----- 출력 원문 끝 -----
+종료 코드: 0

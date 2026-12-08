@@ -1,0 +1,66 @@
+실행 시각: 2026-12-08T09:36:29.627Z
+이름표: 고치기전
+git log -1 --oneline: 9ebdee5 test: H-01·H-02의 로그인 사용자(authenticated) 변형 추가
+git status --short:
+?? "report/evidence/stage1-check/run-\352\263\240\354\271\230\352\270\260\354\240\204-44a275b-2026-12-08T09-36-16-769Z.txt"
+?? "report/evidence/stage1-check/run-\352\263\240\354\271\230\352\270\260\354\240\204-9ebdee5-2026-12-08T09-36-26-642Z.txt"
+명령: npm run test:e2e:local && npm run build
+----- 출력 원문 시작 -----
+
+> quiz-contest@0.1.0 test:e2e:local
+> playwright test
+
+
+Running 8 tests using 1 worker
+
+{"시험":"E-01","서버액션_요청경로":"/profile/setup","상태":200,"x-action-revalidated":"1","x-action-redirect":"/;push","쿠키를_씀":false}
+  ok 1 tests\e2e-local\profile-header.spec.ts:40:1 › E-01 프로필을 만든 직후, 새로고침 없이 위쪽에 이름과 역할이 보인다 (480ms)
+  ok 2 tests\e2e-local\profile-header.spec.ts:46:1 › E-02 대조: 같은 흐름 뒤 새로고침하면 위쪽에 이름과 역할이 보인다 (320ms)
+{"시험":"E-03","서버액션_요청경로":"/login","상태":200,"x-action-revalidated":"1","x-action-redirect":"/;push","쿠키를_씀":true}
+{"시험":"E-03","서버액션_요청경로":"/","상태":200,"x-action-revalidated":"1","x-action-redirect":"/;push","쿠키를_씀":true}
+  ok 3 tests\e2e-local\profile-header.spec.ts:52:1 › E-03 이메일 로그인 직후에는 이름이 보이고 로그아웃 직후에는 사라진다 (251ms)
+next=//evil.example → 307 Location: / (출처 http://localhost:3100)
+  ok 4 tests\e2e-local\redirect.spec.ts:15:3 › E-04 로그인 성공 뒤 next=//evil.example → / (241ms)
+next=https://evil.example → 307 Location: / (출처 http://localhost:3100)
+  ok 5 tests\e2e-local\redirect.spec.ts:15:3 › E-04 로그인 성공 뒤 next=https://evil.example → / (229ms)
+next=/\evil.example → 307 Location: / (출처 http://localhost:3100)
+  ok 6 tests\e2e-local\redirect.spec.ts:15:3 › E-04 로그인 성공 뒤 next=/\evil.example → / (230ms)
+next=javascript:alert(document.domain) → 307 Location: / (출처 http://localhost:3100)
+  ok 7 tests\e2e-local\redirect.spec.ts:15:3 › E-04 로그인 성공 뒤 next=javascript:alert(document.domain) → / (225ms)
+next=/profile/setup → 307 Location: /profile/setup (출처 http://localhost:3100)
+  ok 8 tests\e2e-local\redirect.spec.ts:15:3 › E-04 로그인 성공 뒤 next=/profile/setup → /profile/setup (214ms)
+
+  8 passed (7.2s)
+
+> quiz-contest@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 21ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 453ms
+  Running TypeScript ...
+  Finished TypeScript in 1266ms ...
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/7) ...
+  Generating static pages using 8 workers (1/7) 
+  Generating static pages using 8 workers (3/7) 
+  Generating static pages using 8 workers (5/7) 
+✓ Generating static pages using 8 workers (7/7) in 95ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /auth/callback
+├ ƒ /login
+└ ƒ /profile/setup
+
+
+ƒ Proxy (Middleware)
+
+ƒ  (Dynamic)  server-rendered on demand
+----- 출력 원문 끝 -----
+종료 코드: 0

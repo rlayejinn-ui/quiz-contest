@@ -1,0 +1,261 @@
+실행 시각: 2026-12-08T09:36:16.769Z
+이름표: 고치기전
+git log -1 --oneline: 44a275b docs: H-01·H-02의 로그인 사용자 변형을 어떻게 시험할지 먼저 적음
+git status --short:
+ M package.json
+ M tests/db/profiles.test.ts
+ M tests/e2e-local/fake-supabase.mjs
+ M vitest.db.config.mts
+?? tests/checks/db-login-rehearsal.mjs
+?? tests/db/profiles-auth.login.test.ts
+명령: node tests/checks/db-login-rehearsal.mjs
+----- 출력 원문 시작 -----
+
+===== 가짜 서버의 권한: 닫힘(통과해야 정상) =====
+
+> quiz-contest@0.1.0 test:db:login
+> vitest run --config vitest.db.config.mts --mode login
+
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+{"시험":"대조군 GET /auth/v1/user","상태":200,"DB역할":"authenticated"}
+{"시험":"H-01 GET","키":"publishable + 로그인한 사용자의 JWT","요청":"GET /rest/v1/qz_profiles?select=display_name,role","상태":403,"본문":{"code":"42501","message":"permission denied"}}
+{"시험":"H-01 GET 자기 행","키":"publishable + 로그인한 사용자의 JWT","요청":"GET /rest/v1/qz_profiles?select=display_name,role&user_id=eq.(자기 번호)","상태":403,"본문":{"code":"42501","message":"permission denied"}}
+{"시험":"H-01 POST","키":"publishable + 로그인한 사용자의 JWT","요청":"POST /rest/v1/qz_profiles","상태":403,"본문":{"code":"42501","message":"permission denied"}}
+{"시험":"H-01 PATCH 자기 행","키":"publishable + 로그인한 사용자의 JWT","요청":"PATCH /rest/v1/qz_profiles?user_id=eq.(자기 번호)","상태":403,"본문":{"code":"42501","message":"permission denied"}}
+{"시험":"H-01 DELETE","키":"publishable + 로그인한 사용자의 JWT","요청":"DELETE /rest/v1/qz_profiles?user_id=eq.00000000-0000-0000-0000-000000000000","상태":403,"본문":{"code":"42501","message":"permission denied"}}
+{"시험":"H-02 qz_create_profile","키":"publishable + 로그인한 사용자의 JWT","요청":"POST /rest/v1/rpc/qz_create_profile","상태":403,"본문":{"code":"42501","message":"permission denied"}}
+{"시험":"H-02 qz_profiles_guard","키":"publishable + 로그인한 사용자의 JWT","요청":"POST /rest/v1/rpc/qz_profiles_guard","상태":403,"본문":{"code":"42501","message":"permission denied"}}
+{"시험":"H-02 rls_auto_enable","키":"publishable + 로그인한 사용자의 JWT","요청":"POST /rest/v1/rpc/rls_auto_enable","상태":403,"본문":{"code":"42501","message":"permission denied"}}
+{"시험":"정리: 이 세션 로그아웃","상태":204}
+ ✓ tests/db/profiles-auth.login.test.ts > 대조군: JWT가 유효하고 DB 역할이 authenticated다 > /auth/v1/user가 200이다 2ms
+ ✓ tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 읽기가 거부된다 1ms
+ ✓ tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 자기 행 읽기도 거부된다 1ms
+ ✓ tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 삽입이 거부된다 1ms
+ ✓ tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 자기 행의 역할 갱신이 거부된다 1ms
+ ✓ tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 삭제가 거부된다 1ms
+ ✓ tests/db/profiles-auth.login.test.ts > H-02 authenticated로 RPC 직접 호출 > qz_create_profile 호출이 거부된다 1ms
+ ✓ tests/db/profiles-auth.login.test.ts > H-02 authenticated로 RPC 직접 호출 > 트리거 함수 qz_profiles_guard는 직접 부를 수 없다 1ms
+ ✓ tests/db/profiles-auth.login.test.ts > H-02 authenticated로 RPC 직접 호출 > rls_auto_enable 호출이 거부된다 1ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  18:36:17
+   Duration  152ms (tests 55%, transform 27%, import 14%, worker 3%)
+
+
+===== 가짜 서버의 권한: 열림(실패해야 정상) =====
+
+> quiz-contest@0.1.0 test:db:login
+> vitest run --config vitest.db.config.mts --mode login
+
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+{"시험":"대조군 GET /auth/v1/user","상태":200,"DB역할":"authenticated"}
+{"시험":"H-01 GET","키":"publishable + 로그인한 사용자의 JWT","요청":"GET /rest/v1/qz_profiles?select=display_name,role","상태":200,"본문":[]}
+{"시험":"H-01 GET 자기 행","키":"publishable + 로그인한 사용자의 JWT","요청":"GET /rest/v1/qz_profiles?select=display_name,role&user_id=eq.(자기 번호)","상태":200,"본문":[{"display_name":"시험출제자","role":"setter"}]}
+{"시험":"H-01 POST","키":"publishable + 로그인한 사용자의 JWT","요청":"POST /rest/v1/qz_profiles","상태":404,"본문":{"message":"not found"}}
+{"시험":"H-01 PATCH 자기 행","키":"publishable + 로그인한 사용자의 JWT","요청":"PATCH /rest/v1/qz_profiles?user_id=eq.(자기 번호)","상태":404,"본문":{"message":"not found"}}
+{"시험":"H-01 DELETE","키":"publishable + 로그인한 사용자의 JWT","요청":"DELETE /rest/v1/qz_profiles?user_id=eq.00000000-0000-0000-0000-000000000000","상태":404,"본문":{"message":"not found"}}
+{"시험":"H-02 qz_create_profile","키":"publishable + 로그인한 사용자의 JWT","요청":"POST /rest/v1/rpc/qz_create_profile","상태":200,"본문":"player"}
+{"시험":"H-02 qz_profiles_guard","키":"publishable + 로그인한 사용자의 JWT","요청":"POST /rest/v1/rpc/qz_profiles_guard","상태":404,"본문":{"message":"not found"}}
+{"시험":"H-02 rls_auto_enable","키":"publishable + 로그인한 사용자의 JWT","요청":"POST /rest/v1/rpc/rls_auto_enable","상태":404,"본문":{"message":"not found"}}
+{"시험":"정리: 이 세션 로그아웃","상태":204}
+ ✓ tests/db/profiles-auth.login.test.ts > 대조군: JWT가 유효하고 DB 역할이 authenticated다 > /auth/v1/user가 200이다 2ms
+ × tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 읽기가 거부된다 5ms
+   → expected { '상태': 200, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+ × tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 자기 행 읽기도 거부된다 1ms
+   → expected { '상태': 200, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+ × tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 삽입이 거부된다 1ms
+   → expected { '상태': 404, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+ × tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 자기 행의 역할 갱신이 거부된다 1ms
+   → expected { '상태': 404, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+ × tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 삭제가 거부된다 1ms
+   → expected { '상태': 404, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+ × tests/db/profiles-auth.login.test.ts > H-02 authenticated로 RPC 직접 호출 > qz_create_profile 호출이 거부된다 1ms
+   → expected { '상태': 200, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+ ✓ tests/db/profiles-auth.login.test.ts > H-02 authenticated로 RPC 직접 호출 > 트리거 함수 qz_profiles_guard는 직접 부를 수 없다 1ms
+ × tests/db/profiles-auth.login.test.ts > H-02 authenticated로 RPC 직접 호출 > rls_auto_enable 호출이 거부된다 1ms
+   → expected { '상태': 404, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 2 passed (9)
+   Start at  18:36:18
+   Duration  142ms (tests 75%, import 15%, transform 6%, worker 4%, environment 1%)
+
+
+예행연습 판정: 통과 (닫힘 종료 코드 0, 열림 종료 코드 1)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 읽기가 거부된다
+AssertionError: expected { '상태': 200, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+
+- Expected
++ Received
+
+  {
+-   "상태": 403,
+-   "코드": "42501",
++   "상태": 200,
++   "코드": "",
+  }
+
+ ❯ 권한거부 tests/db/profiles-auth.login.test.ts:59:42
+     57| // JWT가 잘못되어도 401이 나므로, 401은 통과로 보지 않는다.
+     58| function 권한거부(응답: { 상태: number; 본문: unknown }) {
+     59|   expect({ 상태: 응답.상태, 코드: 오류코드(응답.본문) }).toEqual({ 상태: 403, 코드: "42501…
+       |                                          ^
+     60| }
+     61|
+ ❯ tests/db/profiles-auth.login.test.ts:104:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 자기 행 읽기도 거부된다
+AssertionError: expected { '상태': 200, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+
+- Expected
++ Received
+
+  {
+-   "상태": 403,
+-   "코드": "42501",
++   "상태": 200,
++   "코드": "",
+  }
+
+ ❯ 권한거부 tests/db/profiles-auth.login.test.ts:59:42
+     57| // JWT가 잘못되어도 401이 나므로, 401은 통과로 보지 않는다.
+     58| function 권한거부(응답: { 상태: number; 본문: unknown }) {
+     59|   expect({ 상태: 응답.상태, 코드: 오류코드(응답.본문) }).toEqual({ 상태: 403, 코드: "42501…
+       |                                          ^
+     60| }
+     61|
+ ❯ tests/db/profiles-auth.login.test.ts:109:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 삽입이 거부된다
+AssertionError: expected { '상태': 404, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+
+- Expected
++ Received
+
+  {
+-   "상태": 403,
+-   "코드": "42501",
++   "상태": 404,
++   "코드": "",
+  }
+
+ ❯ 권한거부 tests/db/profiles-auth.login.test.ts:59:42
+     57| // JWT가 잘못되어도 401이 나므로, 401은 통과로 보지 않는다.
+     58| function 권한거부(응답: { 상태: number; 본문: unknown }) {
+     59|   expect({ 상태: 응답.상태, 코드: 오류코드(응답.본문) }).toEqual({ 상태: 403, 코드: "42501…
+       |                                          ^
+     60| }
+     61|
+ ❯ tests/db/profiles-auth.login.test.ts:113:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 자기 행의 역할 갱신이 거부된다
+AssertionError: expected { '상태': 404, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+
+- Expected
++ Received
+
+  {
+-   "상태": 403,
+-   "코드": "42501",
++   "상태": 404,
++   "코드": "",
+  }
+
+ ❯ 권한거부 tests/db/profiles-auth.login.test.ts:59:42
+     57| // JWT가 잘못되어도 401이 나므로, 401은 통과로 보지 않는다.
+     58| function 권한거부(응답: { 상태: number; 본문: unknown }) {
+     59|   expect({ 상태: 응답.상태, 코드: 오류코드(응답.본문) }).toEqual({ 상태: 403, 코드: "42501…
+       |                                          ^
+     60| }
+     61|
+ ❯ tests/db/profiles-auth.login.test.ts:124:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/db/profiles-auth.login.test.ts > H-01 authenticated로 qz_profiles 직접 접근 > 삭제가 거부된다
+AssertionError: expected { '상태': 404, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+
+- Expected
++ Received
+
+  {
+-   "상태": 403,
+-   "코드": "42501",
++   "상태": 404,
++   "코드": "",
+  }
+
+ ❯ 권한거부 tests/db/profiles-auth.login.test.ts:59:42
+     57| // JWT가 잘못되어도 401이 나므로, 401은 통과로 보지 않는다.
+     58| function 권한거부(응답: { 상태: number; 본문: unknown }) {
+     59|   expect({ 상태: 응답.상태, 코드: 오류코드(응답.본문) }).toEqual({ 상태: 403, 코드: "42501…
+       |                                          ^
+     60| }
+     61|
+ ❯ tests/db/profiles-auth.login.test.ts:128:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/db/profiles-auth.login.test.ts > H-02 authenticated로 RPC 직접 호출 > qz_create_profile 호출이 거부된다
+AssertionError: expected { '상태': 200, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+
+- Expected
++ Received
+
+  {
+-   "상태": 403,
+-   "코드": "42501",
++   "상태": 200,
++   "코드": "",
+  }
+
+ ❯ 권한거부 tests/db/profiles-auth.login.test.ts:59:42
+     57| // JWT가 잘못되어도 401이 나므로, 401은 통과로 보지 않는다.
+     58| function 권한거부(응답: { 상태: number; 본문: unknown }) {
+     59|   expect({ 상태: 응답.상태, 코드: 오류코드(응답.본문) }).toEqual({ 상태: 403, 코드: "42501…
+       |                                          ^
+     60| }
+     61|
+ ❯ tests/db/profiles-auth.login.test.ts:134:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/db/profiles-auth.login.test.ts > H-02 authenticated로 RPC 직접 호출 > rls_auto_enable 호출이 거부된다
+AssertionError: expected { '상태': 404, '코드': '' } to deeply equal { '상태': 403, '코드': '42501' }
+
+- Expected
++ Received
+
+  {
+-   "상태": 403,
+-   "코드": "42501",
++   "상태": 404,
++   "코드": "",
+  }
+
+ ❯ 권한거부 tests/db/profiles-auth.login.test.ts:59:42
+     57| // JWT가 잘못되어도 401이 나므로, 401은 통과로 보지 않는다.
+     58| function 권한거부(응답: { 상태: number; 본문: unknown }) {
+     59|   expect({ 상태: 응답.상태, 코드: 오류코드(응답.본문) }).toEqual({ 상태: 403, 코드: "42501…
+       |                                          ^
+     60| }
+     61|
+ ❯ tests/db/profiles-auth.login.test.ts:149:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+----- 출력 원문 끝 -----
+종료 코드: 0
