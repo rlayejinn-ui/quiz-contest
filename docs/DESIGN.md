@@ -382,7 +382,7 @@ PRD의 주요 규칙이 어느 층에서 막히는지 정리했다. 보고서의
 | `leave-count` | 대회 화면 출제자 영역의 응시 목록 |
 | `start-attempt` | 대회 화면 응시 영역(새 응시를 시작할 때만) |
 | `attempt-question`, `answer-choice`, `submit-answers` | 응시 화면 |
-| `result` | 대회 화면 머리, 응시 화면, 로그인과 개최 화면(화면마다 1개) |
+| `result` | 대회 화면 머리, 응시 화면, 로그인·프로필 설정·개최 화면(화면마다 1개) |
 | `my-answers`, `my-score`, `my-answer-row`, `my-choice`, `correct-choice` | 대회 화면 응시 영역 |
 | `leaderboard-row`, `rank`, `name`, `score`, `elapsed` | 대회 화면 순위표 |
 | `build-sha`, `submitter` | 공통 아래쪽 영역 |
@@ -435,10 +435,16 @@ src/
     page.tsx                     첫 화면
     login/page.tsx
     auth/callback/route.ts       깃허브 인증 복귀
+    auth/actions.ts              로그인, 로그아웃, 프로필 만들기의 서버 액션
     profile/setup/page.tsx
     contests/new/page.tsx
     contests/[id]/page.tsx
     contests/[id]/attempt/page.tsx
+  proxy.ts                       세션 갱신(8.2절)
+  components/
+    site-header.tsx              공통 위쪽 안내(9.4절)
+    login-panel.tsx              로그인 칸(첫 화면과 /login)
+    profile-setup-form.tsx       역할과 표시 이름 폼
   lib/
     supabase/server.ts           SSR 클라이언트(publishable 키, 쿠키)
     supabase/admin.ts            secret 키 클라이언트(server-only)
@@ -449,6 +455,7 @@ src/
     normalize.ts                 승인 조건용 정규화(SQL과 같은 규칙)
     ai.ts                        오픈라우터 호출
     result.ts                    result 문구 만들기, DB 예외 → 「막힘」 변환
+    redirect.ts                  로그인 뒤 이동 경로 검사(8.1절, 열린 리다이렉트 방지)
     testids.ts                   data-testid 상수
 db/
   migrations/                    적용한 SQL을 번호순으로 보관
