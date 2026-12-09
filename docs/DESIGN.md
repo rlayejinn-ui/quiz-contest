@@ -157,9 +157,9 @@ erDiagram
 | 테이블 | 열(공고 요구 열은 굵게) | 제약 |
 |---|---|---|
 | `qz_profiles` | **`user_id`**, **`display_name`**, **`role`**, `created_at` | `user_id` 기본 키, `auth.users(id)` 참조(`on delete restrict`). `role in ('setter','player')`. `display_name`은 앞뒤 공백을 자른 길이 1~20 |
-| `qz_contests` | **`id`**, **`setter_id`**, **`title`**, **`starts_at`**, **`ends_at`**, `created_at` | `setter_id`는 `qz_profiles` 참조. 제목 길이 1~100. `ends_at - starts_at`이 6분 이상 24시간 이하(검사 제약) |
+| `qz_contests` | **`id`**, **`setter_id`**, **`title`**, **`starts_at`**, **`ends_at`**, `created_at` | `setter_id`는 `qz_profiles` 참조. 제목 길이 1~100이고 공백만이 아님(함수가 앞뒤 공백을 자른 값을 저장). `ends_at - starts_at`이 6분 이상 24시간 이하(검사 제약) |
 | `qz_contest_sources`(추가) | `contest_id`, `source_text` | `contest_id` 기본 키이자 `qz_contests` 참조. 길이 20000자 이하 |
-| `qz_questions` | **`id`**, **`contest_id`**, **`body`**, **`choices`**, **`correct_choice`**, **`approved`**, `criterion`, `evidence`, `evidence_source`, `created_at` | `choices`는 `text[]`이며 길이 4이고 모든 원소가 공백이 아님. `correct_choice`는 1~4. `approved` 기본값 `false`. 본문 길이 1~500 |
+| `qz_questions` | **`id`**, **`contest_id`**, **`body`**, **`choices`**, **`correct_choice`**, **`approved`**, `criterion`, `evidence`, `evidence_source`, `created_at` | `choices`는 `text[]`이며 길이 4이고 모든 원소가 공백이 아님. `correct_choice`는 1~4. `approved` 기본값 `false`. 본문 길이 1~500. 길이 상한(2026-12-09 정함): 선택지 하나 200자, `criterion` 300자, `evidence` 1000자, `evidence_source` 300자. 함수는 모두 앞뒤 공백을 자른 값을 저장하고, 공백만인 `criterion`, `evidence`, `evidence_source`는 `null`로 저장한다 |
 | `qz_attempts` | **`id`**, **`contest_id`**, **`player_id`**, **`started_at`**, **`submitted_at`**, **`score`**, `leave_count`, `layout` | `(contest_id, player_id)` 고유. `started_at` 기본값 `now()`. `leave_count`는 0 이상. `submitted_at`이 있으면 `started_at` 이상 |
 | `qz_responses` | **`attempt_id`**, **`question_id`**, **`choice`** | `(attempt_id, question_id)` 기본 키. `choice`는 1~4 |
 
@@ -168,16 +168,19 @@ erDiagram
 - `score`는 제출 전에는 `null`이다.
 - 지각 여부는 열로 저장하지 않고 `submitted_at - started_at > 제한 시간`으로 계산한다. 한 곳에서만 정의하므로 어긋날 수 없다.
 - 상수 함수: `qz_time_limit()`은 `interval '5 minutes'`를 돌려준다. 제한 시간과 정답 공개 지연(종료 시각에 더하는 값)이 같은 값이므로 하나로 둔다.
+- 대회 단계(2026-12-09 정함, 모두 DB의 `now()`로 계산하는 `qz_contest_stage(starts_at, ends_at)` 함수가 돌려준다): `now() < starts_at`이면 `upcoming`, `now() <= ends_at`이면 `running`(시작 시각과 종료 시각 정각은 진행 중), `now() < ends_at + qz_time_limit()`이면 `ended`, 그 뒤는 `revealed`(정답 공개 시각 = `ends_at + qz_time_limit()` 정각부터 공개). 5.5절의 응시 가능 조건 `starts_at <= now() <= ends_at`과 같은 경계다.
+- 정규화 SQL 함수 `qz_normalize(text)`(2026-12-09 정함): TypeScript의 `trim().replace(/\s+/g, " ")`와 같은 결과를 내도록 공백류를 자바스크립트 `\s`와 같은 집합(`\t\n\v\f\r`, 공백, `U+00A0`, `U+1680`, `U+2000`~`U+200A`, `U+2028`, `U+2029`, `U+202F`, `U+205F`, `U+3000`, `U+FEFF`)으로 직접 적어 연속하는 것을 공백 하나로 접고 양끝의 공백을 자른다(Postgres의 `\s`와 `btrim`은 이 집합과 다를 수 있어 쓰지 않는다). 같은 입력의 두 결과가 같은지 시험한다(TEST-PLAN V·S).
+- 보조 함수의 실행 권한: `qz_time_limit`, `qz_contest_stage`, `qz_normalize`, `qz_approval_violations`는 다른 함수가 부르는 도우미이며 `qz_normalize`와 `qz_approval_violations`만 시험을 위해 `service_role`에 실행 권한을 준다(서버 코드는 이 둘을 부르지 않는다). 트리거 함수는 아무에게도 주지 않는다.
 
 ### 5.3 트리거
 
 | 대상 | 시점 | 하는 일 | PRD |
 |---|---|---|---|
 | `qz_profiles` | 변경 전 | `role`, `user_id` 변경을 거부. 삭제도 거부 | FR-3, D5 |
-| `qz_contests` | 변경·삭제 전 | `now() >= starts_at`이면 거부(제목, 시각, 삭제 모두) | FR-12 |
+| `qz_contests` | 변경·삭제 전 | `now() >= starts_at`이면 거부(제목, 시각, 삭제 모두). `id`, `setter_id`, `created_at`의 변경도 거부. 시작 시각을 바꾸는 변경은 새 시각이 `now()`보다 뒤여야 함(2026-12-09 추가: 안 그러면 시작 전 수정으로 대회를 바로 시작시킬 수 있다) | FR-7, FR-12 |
 | `qz_contests` | 추가 전 | `starts_at <= now()`이면 거부 | FR-7 |
-| `qz_contest_sources` | 변경 전 | 대회가 시작했으면 거부. 새 자료에 없는 근거 문장을 가진 승인 문항이 있으면 거부 | FR-12, FR-14 |
-| `qz_questions` | 추가·변경·삭제 전 | 대회가 시작했으면 거부. 추가할 때 `approved=true`면 거부 | FR-11, FR-12 |
+| `qz_contest_sources` | 변경 전 | 대회가 시작했으면 거부. 새 자료에 없는 근거 문장을 가진 승인 문항이 있으면 거부. 대회가 남아 있는 채로 자료만 지우는 것도 거부(대회와 함께 지워질 때만 허용) | FR-12, FR-14 |
+| `qz_questions` | 추가·변경·삭제 전 | 대회가 시작했으면 거부(대회가 이미 지워지는 중이면 허용, 대회 삭제의 연쇄). `contest_id` 변경 거부. 추가할 때 `approved=true`면 거부 | FR-11, FR-12 |
 | `qz_questions` | 추가·변경 전 | `approved=true`가 되는 행은 승인 조건 4가지를 모두 검사하고 어기면 거부(내용을 고친 승인 문항도 다시 검사) | FR-14 |
 | `qz_attempts` | 추가 전 | 출제자 본인의 대회면 거부. 응시자 역할이 아니면 거부 | FR-22 |
 | `qz_attempts` | 변경 전 | 제출한 행은 변경 거부. `started_at`, `contest_id`, `player_id`, `layout` 변경 거부 | FR-27 |
@@ -199,12 +202,13 @@ erDiagram
 |---|---|
 | `qz_create_profile(user, name, role)` | 행이 없을 때만 만든다. 이미 있으면 거부(역할 재선택 불가) |
 | `qz_create_contest(setter, title, starts, ends, source)` | 출제자 확인, 시각 규칙 확인, 대회와 자료를 한 번에 만든다 |
-| `qz_update_contest(setter, contest, title, starts, ends)` | 소유자 확인. 시작 전에만 |
+| `qz_update_contest(setter, contest, title, starts, ends)` | 소유자 확인. 시작 전에만. 이 함수의 화면은 2단계에 만들지 않는다(채점 순서에 없음). DB 규칙만 먼저 둔다 |
+| `qz_delete_contest(setter, contest)` | (2026-12-09 추가) 소유자 확인. 시작 전에만. 자료와 문항도 함께 지운다. **화면은 없다.** 시험으로 만든 시작 전 대회를 정리하려고 둔다(TEST-PLAN 2.3절, C2). `service_role`에 테이블 삭제 권한을 주지 않으려고 함수로 만들었다 |
 | `qz_save_source(setter, contest, source)` | 소유자 확인. 시작 전에만 |
 | `qz_save_question(setter, contest, question?, body, choices, correct, criterion, evidence, evidence_source)` | 소유자 확인. 새로 만들거나 고친다. 고치면 항상 `approved=false`로 되돌린다 |
 | `qz_delete_question(setter, question)` | 소유자 확인. 시작 전에만 |
-| `qz_set_approval(setter, question, approve)` | 소유자 확인. 승인할 때는 승인 조건 검사 |
-| `qz_contests_public()` | 대회 목록. `id`, `title`, `starts_at`, `ends_at`, 출제자 표시 이름, 승인 문항 수, 대회 단계(`upcoming`, `running`, `ended`, `revealed`)를 돌려준다. 단계는 `now()`로 계산한다. **단계로 거르지 않고 개수 제한도 두지 않는다**(시작 전, 진행 중, 끝난 대회 전부). 정렬은 시작 시각이 늦은 순, 같으면 번호순 |
+| `qz_set_approval(setter, question, approve)` | 소유자 확인. 승인할 때는 승인 조건 검사. 어기면 `qz:막힘:문항 N번: 조건 설명`(N은 그 대회 문항을 만든 순서의 번호, 조건이 여럿이면 쉼표로 잇는다)으로 거부한다. 본문은 사유에 싣지 않는다 |
+| `qz_contests_public(contest?)` | 대회 목록. `id`, `title`, `starts_at`, `ends_at`, 출제자 표시 이름, 승인 문항 수, 대회 단계(`upcoming`, `running`, `ended`, `revealed`)를 돌려준다. 단계는 `now()`로 계산한다. **단계로 거르지 않고 개수 제한도 두지 않는다**(시작 전, 진행 중, 끝난 대회 전부). 정렬은 시작 시각이 늦은 순, 같으면 번호순. 인자에 대회 번호를 주면(2026-12-09 추가) 그 대회 한 행만 돌려준다(대회 화면의 머리용, 목록과 같은 열이라 규칙이 한 곳에 있다) |
 | `qz_start_attempt(player, contest)` | 아래 5.5. 기존 응시 확인이 시각 범위 검사보다 먼저다 |
 | `qz_submit_attempt(player, attempt, answers)` | 아래 5.5. 대회 단계와 시각으로 거부하지 않는다 |
 | `qz_record_leave(player, attempt)` | 내 응시이고 제출 전일 때만 `leave_count`를 1 올리고 새 값을 돌려준다 |
@@ -333,13 +337,14 @@ PRD의 주요 규칙이 어느 층에서 막히는지 정리했다. 보고서의
 1. **머리**: 제목, 시작 시각, 종료 시각(한국 시각), 대회 단계 안내(예정, 진행 중, 종료, 정답 공개), `result`, 목록으로 돌아가는 링크.
 2. **출제자 영역**(그 대회의 출제자에게만, 시작 전에는 입력 가능, 시작 뒤에는 읽기만)
    - 자료 칸(`source-text`)과 저장 단추(`source-save`). 출제자 영역의 **맨 위**에 두어 문항 넣기 폼보다 먼저 보이게 한다. 채점 프로그램이 문항을 넣기 전에 여기에 자료를 넣고 `source-save`를 누른다. 저장하면 `result`에 저장했다고 안내하고, 승인 규칙의 근거 문장 판정은 이 저장된 자료로 한다. 자료 폼과 문항 폼은 별개의 폼이며, 한쪽을 저장해도 다른 쪽에 입력해 둔 값이 지워지지 않는다.
-   - AI 초안 단추(`ai-draft`).
+   - AI 초안 단추(`ai-draft`). 자료 폼 안에 두고(`formAction`으로 다른 서버 액션을 부른다) 누른 순간의 `source-text` 값이 함께 넘어가게 한다(10.1절 2번).
    - 문항 넣기 폼: `question-body`, `question-choice-1`~`4`, `question-correct`, `question-criterion`, `question-evidence`, `question-evidence-source`, `question-save`.
    - 문항 목록(카드): **카드 하나에 문항 하나**를 보여 준다(`<li>` 또는 `<article>` 하나이며, 표로 만들면 행 하나).
      - 카드 안에는 그 문항의 본문을 일반 글 요소(`<p>` 등)에 **전문 그대로** 보인다. 줄이거나 말줄임표로 자르지 않고, 입력 칸의 값으로만 두지 않는다. 선택지 4개, 정답 번호, 판단 기준, 근거 문장, 근거의 출처도 글자로 보인다.
      - 초안 카드에는 **같은 카드 안에** `question-approve`를 둔다. 승인한 문항의 카드에는 `question-approve`를 두지 않고 다른 표지의 승인 취소 단추(`question-unapprove`)를 둔다.
      - 한 카드 안에 다른 문항의 본문을 두지 않는다. 목록 머리말, 요약, 미리보기에도 다른 문항의 본문을 넣지 않는다.
-     - 카드를 고치는 폼은 같은 카드 안에 두며, 폼을 열어도 위의 글자는 그대로 남는다.
+     - 카드를 고치는 폼을 두려면 같은 카드 안에 두며, 폼을 열어도 위의 글자는 그대로 남는다. **2단계에서는 고치기 폼을 만들지 않는다**(2026-12-09 정함): 고치기 폼의 입력 칸에 `question-body` 같은 표지를 붙이면 화면에 같은 표지가 둘이 되어 채점 프로그램이 칸을 잘못 고를 수 있고, 표지를 빼면 입력 칸이 둘로 갈린다. 문항을 바꾸려면 지우고 새로 넣는다. 카드에는 삭제 단추(표지 없음)를 둔다.
+   - 시각 칸(`contest-starts`, `contest-ends`)은 글 칸(`type="text"`)이다(2026-12-09 정함). `datetime-local` 칸은 오프셋이 붙은 값(`2026-12-15T09:00:00+09:00`)을 넣을 수 없어 TEST-PLAN B-08의 두 형식을 모두 시험할 수 없다. 서버가 두 형식을 모두 한국 시각 규칙으로 읽는다(7장). 칸 옆에 「한국 시각(KST) 기준, 예: 2026-12-15T09:00」을 쓴다.
    - 응시 목록: 응시마다 표시 이름, 상태, `leave-count`. 응시가 없으면 「아직 응시가 없습니다」 한 줄.
 3. **응시 영역**(응시자에게만)
    - 응시하지 않았고 진행 중이면 `start-attempt`.
@@ -481,6 +486,7 @@ tests/                           Playwright 시험과 SQL 시험(문서로 분�
 | 제한 시간 안 제출 | 「제출: 점수 N점」 |
 | AI 실패 | 「실패: AI 초안을 만들지 못했습니다. 아래 칸에 직접 입력하세요」 |
 | 예상 못 한 서버 오류 | 「실패: 잠시 뒤 다시 시도하세요」. 상세 원인은 서버 로그에만 남기고 화면에는 내지 않는다 |
+| 화면을 그리다 난 오류(서버 컴포넌트) | `src/app/error.tsx`(2026-12-09 추가)가 「실패: 잠시 뒤 다시 시도하세요」와 다시 시도 단추를 보인다. 이 설치 버전(Next.js 16.5)의 `error.tsx`는 다시 시도 함수의 이름이 `reset`이 아니라 `retry`다(`node_modules/next/dist/docs/app/api-reference/file-conventions/error.md`). 오류 메시지와 `digest`는 화면에 싣지 않는다. 이 화면에도 `result`를 하나만 둔다 |
 
 - 오류 메시지에 SQL, 테이블 이름, 키, 스택을 싣지 않는다.
 
