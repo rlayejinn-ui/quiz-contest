@@ -9,7 +9,7 @@ await db.exec(`create role anon nologin; create role authenticated nologin; crea
  create schema auth; create table auth.users (id uuid primary key);`);
 await db.exec(fs.readFileSync(`${저장소}/db/migrations/0001_profiles.sql`, "utf8"));
 await db.exec(fs.readFileSync(process.env.MIG3 ?? `${저장소}/db/migrations/0003_contests.sql`, "utf8"));
-for (const [id, 이름, 역할] of [["a", "출제자1", "setter"], ["b", "출제자2", "setter"], ["c", "응시자1", "player"]]) {
+for (const [, 이름, 역할] of [["a", "출제자1", "setter"], ["b", "출제자2", "setter"], ["c", "응시자1", "player"]]) {
   const u = (await db.query(`insert into auth.users values (gen_random_uuid()) returning id`)).rows[0].id;
   await db.query(`select qz_create_profile($1,$2,$3)`, [u, 이름, 역할]);
 }
