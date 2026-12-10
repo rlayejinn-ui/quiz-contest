@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type 
 import { 답안제출, 이탈기록 } from "@/app/contests/attempt-actions";
 import { useResult } from "@/components/result";
 import type { 응시문항 } from "@/lib/attempt-rows";
-import { 남은시간글, 답칸접두, 이탈감지기 } from "@/lib/attempt-screen";
+import { 남은시간글, 답칸접두, 이탈감지기, 이탈보냄지연 } from "@/lib/attempt-screen";
 import { 표지 } from "@/lib/testids";
 
 type 속성 = {
@@ -67,7 +67,9 @@ export function AttemptForm({ contestId, attemptId, questions, remainingMs, leav
       if (새횟수 !== null) 이탈횟수정하기(새횟수);
       else if (!다시보내기) 못보냄 = true;
     };
-    const 감지 = 이탈감지기(() => void 보내기(false));
+    // 새로 고침도 화면이 hidden이 된다. 늦춰 보내면 문서가 내려가는 경우에는 보내지 않는다(DESIGN 11장).
+    // 정리할 때 타이머를 지우지 않는다. 이미 일어난 이탈은 앱 안에서 옮겨 가도 기록한다.
+    const 감지 = 이탈감지기(() => window.setTimeout(() => void 보내기(false), 이탈보냄지연));
     const 돌아옴 = (보임: boolean, 포커스: boolean) => {
       감지.돌아옴(보임, 포커스);
       if (보임 && 못보냄) {

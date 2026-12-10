@@ -25,6 +25,9 @@ export function 이탈감지기(이탈했을때: () => void) {
   };
 }
 
+/** 이탈 신호를 받고 기록을 보내기까지 기다리는 시간(밀리초). 새로 고침이면 그 전에 문서가 내려가 보내지 않는다. */
+export const 이탈보냄지연 = 500;
+
 export const 답칸접두 = "answer:";
 
 export type 답 = { question_id: string; choice: number };
