@@ -11,7 +11,7 @@ const 필요한이름 = [
   "SUPABASE_SECRET_KEY",
 ];
 // 계정으로 로그인하는 시험(`--mode login`, 사용자 직접 실행)에만 넘긴다.
-const 계정이름 = ["TEST_SETTER1_EMAIL", "TEST_SETTER1_PASSWORD"];
+const 계정이름 = ["TEST_SETTER1_EMAIL", "TEST_SETTER1_PASSWORD", "TEST_PLAYER1_EMAIL", "TEST_PLAYER1_PASSWORD"];
 const 로그인시험파일 = "tests/db/**/*.login.test.ts";
 
 function 환경값읽기(이름들: string[]): Record<string, string> {

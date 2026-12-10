@@ -1,0 +1,18 @@
+실행 시각: 2026-12-10T22:33:32.707Z
+이름표: 고친뒤
+git log -1 --oneline: 1669d02 fix: 응시 화면의 선택지 값이 섞기 전 번호라 값만 보고 맞힐 수 있던 것을 고침
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage3-choice-value/
+명령: npx playwright test choice-value
+----- 출력 원문 시작 -----
+
+Running 1 test using 1 worker
+
+문항마다 화면 순서대로 읽은 value: ["1234","1234","1234","1234","1234"]
+value="2"만 골라 낸 결과: 제출: 점수 0점
+  ok 1 tests\e2e-local\choice-value.spec.ts:7:1 › 선택지 값은 화면 위치일 뿐이고, 값만 보고 고르면 맞힐 수 없다 (798ms)
+
+  1 passed (5.6s)
+----- 출력 원문 끝 -----
+종료 코드: 0

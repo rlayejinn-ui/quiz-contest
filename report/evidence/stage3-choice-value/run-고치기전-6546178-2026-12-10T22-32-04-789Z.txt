@@ -1,0 +1,67 @@
+실행 시각: 2026-12-10T22:32:04.789Z
+이름표: 고치기전
+git log -1 --oneline: 6546178 작업 중: 선택지 value로 원래 번호가 새는지 재현 시험 (확인 전)
+git status --short:
+?? report/evidence/screens/
+명령: npx playwright test choice-value
+----- 출력 원문 시작 -----
+
+Running 1 test using 1 worker
+
+문항마다 화면 순서대로 읽은 value: ["3142","3142","3142","3142","3142"]
+value="2"만 골라 낸 결과: 제출: 점수 5점
+  x  1 tests\e2e-local\choice-value.spec.ts:7:1 › 선택지 값은 화면 위치일 뿐이고, 값만 보고 고르면 맞힐 수 없다 (750ms)
+
+
+  1) tests\e2e-local\choice-value.spec.ts:7:1 › 선택지 값은 화면 위치일 뿐이고, 값만 보고 고르면 맞힐 수 없다 ───────────────
+
+    Error: value는 화면 위치 1~4여야 한다
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 5
+
+      Array [
+    -   "1234",
+    -   "1234",
+    -   "1234",
+    -   "1234",
+    -   "1234",
+    +   "3142",
+    +   "3142",
+    +   "3142",
+    +   "3142",
+    +   "3142",
+      ]
+
+      33 |   console.log('value="2"만 골라 낸 결과:', 점수글);
+      34 |
+    > 35 |   expect.soft(값들, "value는 화면 위치 1~4여야 한다").toEqual(Array(5).fill("1234"));
+         |                                            ^
+      36 |   expect(점수글, "값만 보고 골라 만점이 나오면 안 된다").not.toContain("점수 5점");
+      37 | });
+      38 |
+        at C:\Users\User\Desktop\quiz-contest\tests\e2e-local\choice-value.spec.ts:35:44
+
+    Error: 값만 보고 골라 만점이 나오면 안 된다
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "점수 5점"
+    Received string:        "제출: 점수 5점"
+
+      34 |
+      35 |   expect.soft(값들, "value는 화면 위치 1~4여야 한다").toEqual(Array(5).fill("1234"));
+    > 36 |   expect(점수글, "값만 보고 골라 만점이 나오면 안 된다").not.toContain("점수 5점");
+         |                                            ^
+      37 | });
+      38 |
+        at C:\Users\User\Desktop\quiz-contest\tests\e2e-local\choice-value.spec.ts:36:44
+
+    Error Context: test-results\choice-value-선택지-값은-화면-위치일-뿐이고-값만-보고-고르면-맞힐-수-없다\error-context.md
+
+  1 failed
+    tests\e2e-local\choice-value.spec.ts:7:1 › 선택지 값은 화면 위치일 뿐이고, 값만 보고 고르면 맞힐 수 없다 ────────────────
+----- 출력 원문 끝 -----
+종료 코드: 1
