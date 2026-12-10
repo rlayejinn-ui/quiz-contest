@@ -17,7 +17,8 @@ export type 초안결과 = { 성공: true; 초안들: 초안[]; 잘림: boolean 
 const 주소 = "https://openrouter.ai/api/v1";
 // 서버 액션이 있는 페이지의 maxDuration(60초) 안에서 끝나도록 전체 예산을 정한다(DESIGN 10.2절, 15장 8번).
 const 전체예산밀리초 = 50_000;
-const 시도상한밀리초 = 20_000;
+// 실제 무료 모델의 응답이 14~30초 걸렸다(2026-12-11). 20초면 정상 응답을 버리게 된다.
+const 시도상한밀리초 = 35_000;
 const 목록상한밀리초 = 8_000;
 const 목록보관밀리초 = 10 * 60_000;
 const 최대시도모델수 = 4;
@@ -37,11 +38,18 @@ export function 모델목록보관비우기() {
   보관한목록 = null;
 }
 
-async function 시간제한으로가져오기(가져오기: typeof fetch, 주소값: string, 초기값: RequestInit, 제한: number) {
+// 응답 머리글이 먼저 오고 본문은 한참 뒤에 올 수 있으므로, 본문을 다 읽을 때까지(읽기) 같은 타이머를 건다.
+async function 시간제한으로가져오기<결과>(
+  가져오기: typeof fetch,
+  주소값: string,
+  초기값: RequestInit,
+  제한: number,
+  읽기: (응답: Response) => Promise<결과>,
+): Promise<결과> {
   const 중단 = new AbortController();
   const 타이머 = setTimeout(() => 중단.abort(), 제한);
   try {
-    return await 가져오기(주소값, { ...초기값, signal: 중단.signal, cache: "no-store" });
+    return await 읽기(await 가져오기(주소값, { ...초기값, signal: 중단.signal, cache: "no-store" }));
   } finally {
     clearTimeout(타이머);
   }
@@ -51,9 +59,10 @@ async function 시간제한으로가져오기(가져오기: typeof fetch, 주소
 async function 모델목록읽기(가져오기: typeof fetch, 지금: () => number): Promise<모델정보[]> {
   if (보관한목록 && 지금() - 보관한목록.가져온때 < 목록보관밀리초) return 보관한목록.모델들;
   try {
-    const 응답 = await 시간제한으로가져오기(가져오기, `${주소}/models`, {}, 목록상한밀리초);
-    if (!응답.ok) throw new Error(`모델 목록 응답 ${응답.status}`);
-    const 본문: unknown = await 응답.json();
+    const 본문 = await 시간제한으로가져오기<unknown>(가져오기, `${주소}/models`, {}, 목록상한밀리초, async (응답) => {
+      if (!응답.ok) throw new Error(`모델 목록 응답 ${응답.status}`);
+      return 응답.json();
+    });
     const 자료 = typeof 본문 === "object" && 본문 !== null ? (본문 as { data?: unknown }).data : null;
     if (!Array.isArray(자료)) throw new Error("모델 목록 모양이 다름");
     const 모델들 = 자료.flatMap((행): 모델정보[] => {
@@ -82,7 +91,7 @@ async function 한번시도(
   제한: number,
 ): Promise<한번결과> {
   try {
-    const 응답 = await 시간제한으로가져오기(
+    const { 응답, 본문 } = await 시간제한으로가져오기<{ 응답: Response; 본문: unknown }>(
       가져오기,
       `${주소}/chat/completions`,
       {
@@ -99,10 +108,10 @@ async function 한번시도(
         }),
       },
       제한,
+      async (받은응답) => ({ 응답: 받은응답, 본문: 받은응답.ok ? await 받은응답.json() : null }),
     );
     if (응답.status === 429) return { 종류: "제한" };
     if (!응답.ok) return { 종류: "실패", 이유: `응답 ${응답.status}` };
-    const 본문: unknown = await 응답.json();
     const 내용 = (본문 as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content;
     if (typeof 내용 !== "string") return { 종류: "실패", 이유: "응답 형식" };
     const 초안들 = 초안추출(내용);
