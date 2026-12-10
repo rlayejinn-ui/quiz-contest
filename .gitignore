@@ -44,3 +44,6 @@ next-env.d.ts
 
 # 환경 변수 예시 파일은 저장소에 둔다(값이 없는 이름만 있음)
 !.env.example
+
+# Playwright MCP가 만드는 화면 기록(로그인 입력이 담길 수 있다)
+.playwright-mcp/
