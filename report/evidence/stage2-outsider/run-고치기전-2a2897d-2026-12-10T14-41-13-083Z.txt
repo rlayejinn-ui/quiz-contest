@@ -1,0 +1,46 @@
+실행 시각: 2026-12-10T14:41:13.083Z
+이름표: 고치기전
+git log -1 --oneline: 2a2897d 작업 중: 단계 2 화면 시험(E)과 외부인 접근 시험(실패, 확인 전)
+git status --short:
+(변경 없음)
+명령: npx playwright test outsider
+----- 출력 원문 시작 -----
+
+Running 1 test using 1 worker
+
+  x  1 tests\e2e-local\outsider.spec.ts:6:1 › FR-43: 외부인이 첫 화면의 대회 목록에서 대회 화면으로 간다 (5.7s)
+
+
+  1) tests\e2e-local\outsider.spec.ts:6:1 › FR-43: 외부인이 첫 화면의 대회 목록에서 대회 화면으로 간다 ───────────────────
+
+    Error: 로그아웃 첫 화면의 contest-link
+
+    expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('contest-link').getByText('[시험] 외부인', { exact: true })
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - 로그아웃 첫 화면의 contest-link getByTestId('contest-link').getByText('[시험] 외부인', { exact: true }) with timeout 5000ms
+      - waiting for getByTestId('contest-link').getByText('[시험] 외부인', { exact: true })
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      22 |   await page.goto("/");
+      23 |   const 링크 = page.getByTestId(표지.대회링크).getByText("[시험] 외부인", { exact: true });
+    > 24 |   await expect(링크, "로그아웃 첫 화면의 contest-link").toHaveCount(1);
+         |                                               ^
+      25 |   // 로그인 칸도 같은 화면에 있다.
+      26 |   await expect(page.getByTestId(표지.로그인제출)).toBeVisible();
+      27 |   await expect(page.getByTestId(표지.대회개최)).toHaveCount(0);
+        at C:\Users\User\Desktop\quiz-contest\tests\e2e-local\outsider.spec.ts:24:47
+
+    Error Context: test-results\outsider-FR-43-외부인이-첫-화면의-대회-목록에서-대회-화면으로-간다\error-context.md
+
+  1 failed
+    tests\e2e-local\outsider.spec.ts:6:1 › FR-43: 외부인이 첫 화면의 대회 목록에서 대회 화면으로 간다 ────────────────────
+----- 출력 원문 끝 -----
+종료 코드: 1
