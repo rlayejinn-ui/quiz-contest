@@ -4,6 +4,7 @@
 // AI 초안은 모델 응답이 느릴 수 있어 서버 액션이 길게 걸린다. 허용 시간을 늘려 둔다(DESIGN 10.1절).
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { CardSourceForm } from "@/components/card-source-form";
 import { QuestionCardButtons } from "@/components/question-card-buttons";
 import { QuestionForm } from "@/components/question-form";
 import { ResultProvider, ResultText } from "@/components/result";
@@ -83,6 +84,9 @@ export default async function 대회화면({ params }: { params: Promise<{ id: s
                   <p>판단 기준: {문항.판단기준 || "(없음)"}</p>
                   <p>근거 문장: {문항.근거문장 || "(없음)"}</p>
                   <p>근거의 출처: {문항.근거출처 || "(없음)"}</p>
+                  {시작됨 || 문항.승인 ? null : (
+                    <CardSourceForm contestId={번호} questionId={문항.번호} initialSource={문항.근거출처} />
+                  )}
                   {시작됨 ? null : <QuestionCardButtons contestId={번호} questionId={문항.번호} approved={문항.승인} />}
                 </article>
               ))

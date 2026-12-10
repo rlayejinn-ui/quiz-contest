@@ -276,6 +276,25 @@ describe("H-07 승인 조건(함수를 직접 불러도 막힌다)", () => {
       막힘(`H-07 ${이름} 승인`, await 승인(저장.본문), 사유);
     }
   });
+
+  it("출처가 빈 초안(AI 초안)은 출처만 채워 고치면 승인되고 다른 칸은 그대로다", async () => {
+    const 저장 = await 문항저장(대회, { 출처: "" });
+    성공("H-07 출처 빈 초안", 저장);
+    const 읽기 = async () =>
+      (
+        await 보내기(
+          "secret",
+          "GET",
+          `/rest/v1/qz_questions?select=body,choices,correct_choice,criterion,evidence,evidence_source,approved&id=eq.${저장.본문}`,
+        )
+      ).본문 as Record<string, unknown>[];
+    const [앞] = await 읽기();
+    막힘("H-07 출처 채우기 전 승인", await 승인(저장.본문), /근거의 출처가 비어 있습니다/);
+    성공("H-07 출처 채우기", await 문항저장(대회, { 문항: 저장.본문 as string, 출처: "가상 안내문" }));
+    const [뒤] = await 읽기();
+    expect(뒤).toEqual({ ...앞, evidence_source: "가상 안내문" });
+    성공("H-07 출처 채운 뒤 승인", await 승인(저장.본문));
+  });
 });
 
 describe("H-12 역할과 소유, H-13 입력 검증", () => {

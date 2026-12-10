@@ -154,3 +154,27 @@ test("F-2, C4, C5, F-8, T-05, H-13: 자료, 문항, 승인, AI 초안 실패 안
   console.log(`F-8 result: ${await 결과(page).innerText()}`);
   await expect(page.getByTestId(표지.문항본문)).toBeEditable();
 });
+
+test("출처가 빈 초안은 카드에서 출처를 넣어 승인할 수 있다(AI 초안)", async ({ page }) => {
+  await 출제자로그인(page);
+  await 대회개최(page, "[시험] 출처 넣기", "2027-01-17T09:00", "2027-01-17T09:30");
+  await page.waitForURL(/\/contests\/[0-9a-f-]{36}$/);
+  const 본문 = "출처를 나중에 넣는 초안";
+  await 문항입력(page, 본문, "");
+  await page.getByTestId(표지.문항저장).click();
+  await expect(카드(page, 본문)).toContainText("근거의 출처: (없음)");
+
+  await 카드(page, 본문).getByLabel("근거의 출처 입력").fill("가상 안내문", { timeout: 5_000 });
+  await 카드(page, 본문).getByRole("button", { name: "출처 저장" }).click();
+  await expect(결과(page)).toHaveText("출처를 저장했습니다");
+  await expect(카드(page, 본문)).toContainText("근거의 출처: 가상 안내문");
+  // 다른 칸은 그대로이고, 손으로 넣는 칸의 표지는 화면에 하나뿐이다.
+  await expect(카드(page, 본문)).toContainText("정답: 2번");
+  await expect(카드(page, 본문)).toContainText("근거 문장: 가상의 근거 문장이다.");
+  await expect(카드(page, 본문).getByRole("listitem")).toHaveText(["보기 1", "보기 2", "보기 3", "보기 4"]);
+  await expect(page.getByTestId(표지.문항근거출처)).toHaveCount(1);
+
+  await 카드(page, 본문).getByTestId(표지.문항승인).click();
+  await expect(카드(page, 본문).getByTestId(표지.문항승인취소)).toHaveCount(1);
+  await expect(카드(page, 본문).getByLabel("근거의 출처 입력")).toHaveCount(0);
+});

@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import type { 폼상태 } from "@/app/auth/actions";
 import { 초안만들기 } from "@/lib/ai";
 import { 현재사용자 } from "@/lib/auth";
+import { 출제자자료읽기 } from "@/lib/contests";
 import { 글자로읽기, 식별자로읽기, 정수로읽기 } from "@/lib/form";
 import { 데이터베이스오류를문구로, 막힘, 실패 } from "@/lib/result";
 import { 관리자클라이언트만들기 } from "@/lib/supabase/admin";
@@ -109,6 +110,40 @@ export async function 문항저장(폼: FormData): Promise<동작결과> {
   if (error) return { 문구: 데이터베이스오류를문구로(error), 성공: false };
   revalidatePath(`/contests/${대회}`);
   return { 문구: "초안으로 저장했습니다", 성공: true };
+}
+
+/**
+ * 초안의 「근거의 출처」를 넣거나 고친다. 다른 칸은 저장된 값 그대로 qz_save_question에 넘긴다.
+ * 소유와 시작 전 여부는 그 DB 함수가 확인한다.
+ */
+export async function 문항출처저장(폼: FormData): Promise<동작결과> {
+  const 확인 = await 출제자확인();
+  if ("거절" in 확인) return 확인.거절;
+  const 대회 = 대회번호읽기(폼);
+  const 문항번호 = 식별자로읽기(폼.get("question_id"));
+  if (!대회 || !문항번호) return { 문구: 막힘("입력을 확인하세요(문항)"), 성공: false };
+
+  // 남의 대회면 null이 온다(출제자자료읽기가 소유를 확인한다).
+  const 자료 = await 출제자자료읽기(확인.번호, 대회);
+  const 문항 = 자료?.문항들.find((하나) => 하나.번호 === 문항번호);
+  if (!문항) return { 문구: 막힘("문항을 찾을 수 없습니다"), 성공: false };
+  // 함수로 고치면 승인이 풀리므로, 승인한 문항은 취소한 뒤에 고친다.
+  if (문항.승인) return { 문구: 막힘("승인을 취소한 뒤에 고치세요"), 성공: false };
+
+  const { error } = await 관리자클라이언트만들기().rpc("qz_save_question", {
+    p_setter: 확인.번호,
+    p_contest: 대회,
+    p_question: 문항.번호,
+    p_body: 문항.본문,
+    p_choices: 문항.선택지,
+    p_correct: 문항.정답,
+    p_criterion: 문항.판단기준,
+    p_evidence: 문항.근거문장,
+    p_evidence_source: 글자로읽기(폼.get("evidence_source")),
+  });
+  if (error) return { 문구: 데이터베이스오류를문구로(error), 성공: false };
+  revalidatePath(`/contests/${대회}`);
+  return { 문구: "출처를 저장했습니다", 성공: true };
 }
 
 async function 승인바꾸기(폼: FormData, 승인: boolean): Promise<동작결과> {

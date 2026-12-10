@@ -160,7 +160,8 @@ createServer(async (요청, 응답) => {
   if (경로 === "/rest/v1/rpc/qz_save_question") {
     const 값 = await 본문읽기(요청);
     if (!값.p_body.trim()) return 막힘("입력을 확인하세요(본문은 1~500자)");
-    const id = randomUUID();
+    // p_question이 있으면 그 문항을 고친다(실제 함수처럼 승인은 풀린다).
+    const id = 값.p_question ?? randomUUID();
     문항들.set(id, {
       id,
       contest_id: 값.p_contest,
