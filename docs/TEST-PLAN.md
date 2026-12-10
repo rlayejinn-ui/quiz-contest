@@ -226,7 +226,7 @@
 | T-03 | 첫 화면, 출제자 로그인 | `logout`, `contest-link`, `contest-new`, `build-sha`, `submitter` | `login-email`, `login-password`, `login-submit` |
 | T-04 | `/contests/new`, 출제자 | `contest-title`, `contest-starts`, `contest-ends`, `contest-save`, `logout`, `build-sha`, `submitter` | |
 | T-05 | 대회 화면, 출제자, 시작 전, 초안과 승인 문항 있음 | `source-text`, `source-save`, `ai-draft`, `question-body`, `question-choice-1`~`4`, `question-correct`, `question-criterion`, `question-evidence`, `question-evidence-source`, `question-save`, `question-approve`, `result`, `build-sha`, `submitter` | 승인한 카드 안의 `question-approve` |
-| T-06 | 대회 화면, 출제자, 응시와 제출이 있음 | T-05 + `leave-count`, `leaderboard-row`, `rank`, `name`, `score`, `elapsed` | |
+| T-06 | 대회 화면, 출제자, 응시와 제출이 있음 | `leave-count`, `leaderboard-row`, `rank`, `name`, `score`, `elapsed`, `result`, `build-sha`, `submitter` | `source-save`, `ai-draft`, `question-save`, `question-approve`(응시가 있으면 시작한 대회라 고칠 수 없음) |
 | T-07 | 대회 화면, 응시자, 진행 중, 응시 전 | `start-attempt`, `leaderboard-row`(제출이 있으면), `build-sha`, `submitter` | `leave-count`, `question-save`, `source-text` |
 | T-08 | 대회 화면, 응시자, 응시 중(이어 풀기) | 이어 풀기 링크, `build-sha`, `submitter` | `start-attempt` |
 | T-09 | 응시 화면, 응시자 | `attempt-question`(문항 수), `answer-choice`(문항 수 × 4), `submit-answers`, `result`(제출 뒤), `build-sha`, `submitter` | `correct-choice`, `leave-count` |
