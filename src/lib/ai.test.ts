@@ -161,4 +161,38 @@ describe("초안만들기", () => {
       expect(String(호출[1]?.body ?? "")).not.toContain(가짜키);
     }
   });
+
+  it("응답 머리글만 먼저 오고 본문이 늦는 시도도 시간 상한에서 끊고 다음 모델로 간다", async () => {
+    vi.useFakeTimers();
+    try {
+      const 채팅모델들: string[] = [];
+      // 실제 fetch처럼, 중단 신호가 오면 본문 읽기도 실패하게 만든다. 본문은 45초 뒤에야 끝난다.
+      const 가져오기 = (async (주소: string | URL | Request, 초기값?: RequestInit) => {
+        if (String(주소).endsWith("/models")) return new Response(JSON.stringify(모델목록));
+        채팅모델들.push(JSON.parse(String(초기값?.body)).model);
+        if (채팅모델들.length > 1) return new Response(JSON.stringify(좋은응답));
+        const 본문 = new ReadableStream({
+          start(제어) {
+            const 늦게 = setTimeout(() => {
+              제어.enqueue(new TextEncoder().encode(JSON.stringify(좋은응답)));
+              제어.close();
+            }, 45_000);
+            초기값?.signal?.addEventListener("abort", () => {
+              clearTimeout(늦게);
+              제어.error(Object.assign(new Error("중단"), { name: "AbortError" }));
+            });
+          },
+        });
+        return new Response(본문, { status: 200 });
+      }) as typeof fetch;
+
+      const 약속 = 초안만들기("자료", { 키: 가짜키, 가져오기, 기다리기: 기다림없이 });
+      await vi.advanceTimersByTimeAsync(60_000);
+      const 결과 = await 약속;
+      expect(채팅모델들).toEqual(["m/one:free", "m/two:free"]);
+      expect(결과.성공).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
