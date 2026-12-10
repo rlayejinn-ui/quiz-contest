@@ -1,0 +1,19 @@
+실행 시각: 2026-12-10T14:39:41.628Z
+이름표: 고친뒤
+git log -1 --oneline: 6f1925b 작업 중: 0003 실제 DB 연결 시험(qz_normalize 직접 호출 403, 확인 전)과 확인 SQL 사용자 확인 원문
+git status --short:
+ M docs/DESIGN.md
+ M docs/REVIEW-LOG.md
+ M report/evidence/INDEX.md
+?? db/migrations/0004_normalize_definer.sql
+?? report/evidence/stage2-normalize/
+?? tests/db-local/migration-0004.mjs
+명령: node tests/db-local/migration-0004.mjs
+----- 출력 원문 시작 -----
+✓ 0004 전 service_role → permission denied for function qz_trim
+✓ 0004 뒤 service_role → 가 나
+✓ 0004 뒤 anon → permission denied for function qz_normalize
+✓ 0004 뒤 authenticated → permission denied for function qz_normalize
+실패 0개
+----- 출력 원문 끝 -----
+종료 코드: 0

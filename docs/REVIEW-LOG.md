@@ -668,3 +668,11 @@ DESIGN 2~4장, 8장, 9.1·9.4·9.5절, 12~14장 가운데 1단계에 해당하�
 
 확인한 것: 단위 시험 70개, typecheck, lint, build는 로컬에서 통과했다(2026-12-09, 커밋 `ebfaeac`). 0003 마이그레이션은 아직 운영 DB에 적용하지 않았고, 실제 DB와 화면 시험은 적용 뒤에 한다.
 
+### 2026-12-10: 0003 적용 뒤 실제 DB 시험에서 찾은 것
+
+| 찾은 것 | 처리 |
+|---|---|
+| `qz_normalize`는 `service_role`에 실행 권한이 있는데도 직접 부르면 403 `permission denied for function qz_trim`. 0003이 도우미 `qz_trim`의 권한을 회수했고 `qz_normalize`는 호출자 권한으로 돌았기 때문. 로컬 PGlite 시험과 확인 SQL은 권한 표시(`has_function_privilege`)만 보고 직접 호출은 하지 않아 놓쳤다. 앱 코드는 이 함수를 직접 부르지 않는다 | 마이그레이션 0004(`security definer`). DESIGN 5.2절. 증거 `report/evidence/stage2-normalize/` |
+| 없는 문항을 승인·삭제하면 「문항」이 아니라 「대회를 찾을 수 없습니다」 | 0003의 주석에 적은 동작이라 고치지 않음. 시험의 기대값이 틀렸던 것을 고침 |
+
+확인 SQL(통과 53, 실패 0)은 사용자가 SQL Editor에서 실행해 붙여 넣은 것이다(`report/evidence/stage2-db/check-0003-사용자확인-2026-12-10.txt`).
