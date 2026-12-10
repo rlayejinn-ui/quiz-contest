@@ -1,5 +1,7 @@
 // 시험용 가짜 Supabase(TEST-PLAN 2.6절). 로컬 앱이 부르는 주소만 메모리에서 흉내 낸다.
 // 실제 키, 계정, 데이터를 쓰지 않는다. DB 규칙(트리거, 권한)은 흉내 내지 않는다.
+// 대회 함수는 화면 시험에 필요한 만큼만 흉내 낸다. 규칙 판정(길이, 소유, 승인 조건)의 시험은 S(tests/db)가 한다.
+// 승인은 「근거의 출처가 비었으면 거부」 하나만 흉내 내, 거부 문구가 화면에 보이는지 확인할 수 있게 한다.
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 
@@ -15,6 +17,9 @@ const 프로필들 = new Map(이메일계정들.map((계정) => [계정.번호, 
 const 접속표 = new Map(); // access_token → 사용자 번호
 const 갱신표 = new Map(); // refresh_token → 사용자 번호
 const 인증코드 = new Map(); // code → 사용자 번호
+
+const 대회들 = new Map(); // 번호 → {id, setter_id, title, starts_at, ends_at, source}
+const 문항들 = new Map(); // 번호 → qz_questions의 행
 
 const base64url = (값) => Buffer.from(typeof 값 === "string" ? 값 : JSON.stringify(값)).toString("base64url");
 
@@ -120,6 +125,77 @@ createServer(async (요청, 응답) => {
     }
     프로필들.set(p_user, { display_name: p_name, role: p_role });
     return 보내기(응답, 200, p_role);
+  }
+
+  const 조건 = (이름) => (주소.searchParams.get(이름) ?? "").replace(/^eq\./, "");
+  const 막힘 = (사유) => 보내기(응답, 400, { code: "P0001", message: `qz:막힘:${사유}` });
+
+  if (경로 === "/rest/v1/rpc/qz_contests_public") {
+    const { p_contest } = await 본문읽기(요청);
+    const 행들 = [...대회들.values()]
+      .filter((대회) => !p_contest || 대회.id === p_contest)
+      .map((대회) => ({
+        id: 대회.id,
+        title: 대회.title,
+        starts_at: 대회.starts_at,
+        ends_at: 대회.ends_at,
+        setter_name: 프로필들.get(대회.setter_id).display_name,
+        approved_count: [...문항들.values()].filter((q) => q.contest_id === 대회.id && q.approved).length,
+        stage: Date.parse(대회.starts_at) > Date.now() ? "upcoming" : "running",
+      }));
+    return 보내기(응답, 200, 행들);
+  }
+  if (경로 === "/rest/v1/rpc/qz_create_contest") {
+    const { p_setter, p_title, p_starts, p_ends } = await 본문읽기(요청);
+    if (!p_title.trim()) return 막힘("입력을 확인하세요(대회 이름은 1~100자)");
+    const id = randomUUID();
+    대회들.set(id, { id, setter_id: p_setter, title: p_title.trim(), starts_at: p_starts, ends_at: p_ends, source: "" });
+    return 보내기(응답, 200, id);
+  }
+  if (경로 === "/rest/v1/rpc/qz_save_source") {
+    const { p_contest, p_source } = await 본문읽기(요청);
+    대회들.get(p_contest).source = p_source;
+    return 보내기(응답, 204);
+  }
+  if (경로 === "/rest/v1/rpc/qz_save_question") {
+    const 값 = await 본문읽기(요청);
+    if (!값.p_body.trim()) return 막힘("입력을 확인하세요(본문은 1~500자)");
+    const id = randomUUID();
+    문항들.set(id, {
+      id,
+      contest_id: 값.p_contest,
+      body: 값.p_body,
+      choices: 값.p_choices,
+      correct_choice: 값.p_correct,
+      approved: false,
+      criterion: 값.p_criterion || null,
+      evidence: 값.p_evidence || null,
+      evidence_source: 값.p_evidence_source || null,
+    });
+    return 보내기(응답, 200, id);
+  }
+  if (경로 === "/rest/v1/rpc/qz_set_approval") {
+    const { p_question, p_approve } = await 본문읽기(요청);
+    const 문항 = 문항들.get(p_question);
+    if (p_approve && !문항.evidence_source) return 막힘("문항 1번: 근거의 출처가 비어 있습니다");
+    문항.approved = p_approve;
+    return 보내기(응답, 204);
+  }
+  if (경로 === "/rest/v1/rpc/qz_delete_question") {
+    const { p_question } = await 본문읽기(요청);
+    문항들.delete(p_question);
+    return 보내기(응답, 204);
+  }
+  if (경로 === "/rest/v1/qz_contests" && 요청.method === "GET") {
+    const 대회 = 대회들.get(조건("id"));
+    return 보내기(응답, 200, 대회 && 대회.setter_id === 조건("setter_id") ? [{ id: 대회.id }] : []);
+  }
+  if (경로 === "/rest/v1/qz_contest_sources" && 요청.method === "GET") {
+    const 대회 = 대회들.get(조건("contest_id"));
+    return 보내기(응답, 200, 대회 ? [{ source_text: 대회.source }] : []);
+  }
+  if (경로 === "/rest/v1/qz_questions" && 요청.method === "GET") {
+    return 보내기(응답, 200, [...문항들.values()].filter((q) => q.contest_id === 조건("contest_id")));
   }
 
   console.error("가짜 Supabase가 모르는 요청:", 요청.method, 경로);

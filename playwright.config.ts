@@ -9,6 +9,8 @@ const 가짜환경 = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "fake-publishable-key",
   SUPABASE_SECRET_KEY: "fake-secret-key",
   FAKE_SUPABASE_PORT: String(가짜포트),
+  // AI 키는 비워 둔다. .env.local에 실제 키가 있어도 시험이 외부 AI를 부르지 않게 한다.
+  OPENROUTER_API_KEY: "",
 };
 
 export default defineConfig({

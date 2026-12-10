@@ -34,7 +34,7 @@ async function 새계정으로_프로필까지(page: Page) {
   await page.getByLabel("표시 이름").fill(표시이름);
   await page.getByRole("button", { name: "시작하기" }).click();
   await page.waitForURL((주소) => 주소.pathname === "/");
-  await expect(page.getByText("대회 목록은 준비 중입니다.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "대회 목록" })).toBeVisible();
 }
 
 test("E-01 프로필을 만든 직후, 새로고침 없이 위쪽에 이름과 역할이 보인다", async ({ page }) => {
