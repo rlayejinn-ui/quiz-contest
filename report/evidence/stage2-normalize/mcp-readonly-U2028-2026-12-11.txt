@@ -1,0 +1,7 @@
+클로드가 Supabase MCP(읽기 전용)로 조회한 결과. 2026-12-11, 0004 적용 뒤, 고치기 전.
+조회: pg_proc.prosrc에 position(chr(c) in prosrc) > 0 인지(c = U+00A0, 1680, 2000, 200A, 2028, 2029, 202F, 205F, 3000, FEFF)
+
+qz_normalize: U+00A0 true, U+1680 true, U+2000 true, U+200A true, U+2028 false, U+2029 false, U+202F true, U+205F true, U+3000 true, U+FEFF true
+qz_trim:      U+00A0 true, U+1680 true, U+2000 true, U+200A true, U+2028 false, U+2029 false, U+202F true, U+205F true, U+3000 true, U+FEFF true
+
+저장소의 db/migrations/0003_contests.sql에는 U+2028 3개, U+2029 3개가 글자 그대로 있다(node로 코드 포인트를 센 값).
