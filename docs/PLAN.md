@@ -271,6 +271,16 @@ git grep -nE "sb_secret_[A-Za-z0-9_-]{10,}|sk-or-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-
 - 마이그레이션: `qz_attempts`, `qz_responses`, 변경 거부 트리거, `qz_start_attempt`(기존 응시 확인을 시각 검사보다 먼저), `qz_submit_attempt`, `qz_attempt_view`, `qz_my_answers`, `qz_leaderboard`, `qz_setter_attempts`, `qz_record_leave`.
 - 화면: 응시 화면(문항 전체를 한 화면에, `answer-choice`는 `attempt-question` 안), 대회 화면의 응시 영역(`start-attempt`, 이어 풀기 링크, `my-answers`), 순위표, 출제자의 응시 목록(`leave-count`), 이탈 기록 컴포넌트, 정답 공개 시각 처리.
 
+작업 순서(2026-12-11 정함. 함수의 모양은 DESIGN 5.4절. 세션 안에서 직접 구현):
+
+1. 마이그레이션 `db/migrations/0006_attempts.sql`과 로컬 PGlite 시험(`tests/db-local/migration-0006.mjs`), 확인 SQL `db/checks/0006_attempts_check.sql`.
+2. 순수 함수: `src/lib/attempt-rows.ts`(DB 결과 읽기), `src/lib/timer.ts`(남은 시간), `src/lib/leave.ts`(이탈 한 번 세기). 각각 `*.test.ts`.
+3. 서버: `src/lib/attempts.ts`(조회), `src/app/contests/attempt-actions.ts`(응시 시작, 제출, 이탈 기록).
+4. 화면: `src/app/contests/[id]/attempt/page.tsx`, 대회 화면의 응시 영역·내 답안·순위표·응시 목록.
+5. 로컬 화면 시험(`tests/e2e-local/attempt.spec.ts`).
+6. **사용자 직접**: 0006과 확인 SQL 실행. **0006을 적용하기 전에는 푸시하지 않는다**(배포 앱의 대회 화면이 없는 함수를 불러 깨진다).
+7. 푸시, 배포 확인, `tests/db`, 배포 앱 시험(장시간 L1·L2 포함, 로그인이 필요한 것은 **사용자 직접**).
+
 확인:
 - [ ] 응시자가 응시를 시작하고 제출하면 `result`가 「제출」로 시작하고 `my-score`가 보인다.
 - [ ] **제한 시간 뒤 재진입과 제출**: 응시를 시작하고 300초가 지나고 15초쯤 뒤 응시 화면에 들어가도 `attempt-question`과 `answer-choice`가 남아 있고, 답을 고르고 `submit-answers`를 누르면 접수되어 `result`가 「지각」으로 시작하고 점수는 0이며 순위표에 없다.

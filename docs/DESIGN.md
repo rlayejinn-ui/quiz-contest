@@ -183,7 +183,9 @@ erDiagram
 | `qz_questions` | 추가·변경·삭제 전 | 대회가 시작했으면 거부(대회가 이미 지워지는 중이면 허용, 대회 삭제의 연쇄). `contest_id` 변경 거부. 추가할 때 `approved=true`면 거부 | FR-11, FR-12 |
 | `qz_questions` | 추가·변경 전 | `approved=true`가 되는 행은 승인 조건 4가지를 모두 검사하고 어기면 거부(내용을 고친 승인 문항도 다시 검사) | FR-14 |
 | `qz_attempts` | 추가 전 | 출제자 본인의 대회면 거부. 응시자 역할이 아니면 거부 | FR-22 |
-| `qz_attempts` | 변경 전 | 제출한 행은 변경 거부. `started_at`, `contest_id`, `player_id`, `layout` 변경 거부 | FR-27 |
+| `qz_attempts` | 변경 전 | 제출한 행은 변경 거부. `id`, `started_at`, `contest_id`, `player_id`, `layout` 변경 거부. `leave_count`는 그대로이거나 1 늘어나는 것만 허용(2026-12-11 추가) | FR-27, FR-34 |
+| `qz_attempts` | 삭제 전 | 항상 거부(2026-12-11 추가: 지우면 다시 응시할 수 있게 된다) | FR-23 |
+| `qz_responses` | 추가 전 | 이미 제출한 응시의 답은 거부(2026-12-11 추가: 제출 뒤에 답을 더 넣는 것도 답안 수정이다) | FR-27 |
 | `qz_responses` | 변경·삭제 전 | 항상 거부(한 번 넣으면 고칠 수 없음) | FR-27 |
 
 - 승인 조건 검사는 DB 함수 하나(`qz_approval_violations(question)`)로 만들고 트리거와 화면 안내(어떤 조건이 안 맞는지 알림)가 함께 쓴다. 규칙이 한 곳에만 있게 한다.
@@ -218,6 +220,21 @@ erDiagram
 | `qz_setter_attempts(setter, contest)` | 소유자 확인. 응시 목록(표시 이름, 시작·제출 시각, 상태, 이탈 횟수) |
 
 출제자가 자기 대회의 문항, 정답, 자료를 보는 조회는 서버 코드가 소유자를 확인한 뒤 열을 명시해 읽는다.
+
+응시 함수의 주고받는 모양(2026-12-11 정함, 마이그레이션 0006). 응답에 없는 값은 DB에서 나가지 않는다.
+
+| 함수 | 돌려주는 값 |
+|---|---|
+| `qz_start_attempt(p_player, p_contest)` | `jsonb {attempt_id, resumed}` |
+| `qz_attempt_view(p_player, p_contest)` | 내 응시가 없으면 `null`. 있으면 `jsonb {attempt_id, started_at, deadline, server_now, submitted_at, score, late, leave_count, questions}`. `questions`는 섞인 순서의 `{question_id, body, choices:[{no, text}]}`이며 **제출한 뒤에는 빈 배열**이다. 정답은 어느 때에도 없다 |
+| `qz_submit_attempt(p_player, p_attempt, p_answers)` | `p_answers`는 `jsonb [{question_id, choice}]`. 돌려주는 값은 `jsonb {late, score}` |
+| `qz_record_leave(p_player, p_attempt)` | 새 `leave_count`(정수) |
+| `qz_my_answers(p_player, p_contest)` | 응시가 없거나 제출 전이면 `null`. 있으면 `jsonb {score, late, revealed, rows}`. `rows`는 섞인 순서의 `{no, body, choice_text, correct_text}`이며 정답 공개 전에는 `body`와 `correct_text`가 `null`이다. 답하지 않은 문항의 `choice_text`는 `null`이다 |
+| `qz_leaderboard(p_contest)` | 행 `(rank, display_name, score, elapsed)` |
+| `qz_setter_attempts(p_setter, p_contest)` | 행 `(display_name, started_at, submitted_at, status, leave_count)`. `status`는 `in_progress`, `on_time`, `late` |
+
+- 테이블 권한: `service_role`에는 `qz_attempts`의 `select`만 준다(대회 화면이 내 응시의 상태를 읽는다). `qz_responses`에는 아무 권한도 주지 않는다.
+- 선택지 섞기는 문항마다 따로 한다. 문항과 상관없는 하위 질의로 만들면 Postgres가 한 번만 계산해 모든 문항이 같은 순서가 될 수 있으므로, 하위 질의가 바깥 문항을 참조하게 쓰고 시험한다.
 
 ### 5.5 응시 시작과 제출
 
@@ -351,6 +368,7 @@ PRD의 주요 규칙이 어느 층에서 막히는지 정리했다. 보고서의
    - 응시하지 않았고 진행 중이면 `start-attempt`.
    - 응시를 시작하고 제출하지 않았으면 「이어 풀기」 링크(`start-attempt` 표지를 붙이지 않음). 이 링크는 대회 단계(진행 중, 종료, 정답 공개)와 제한 시간에 상관없이 **항상 보인다.**
    - 제출했으면 `my-answers` 영역: `my-score`, 문항마다 `my-answer-row`(`my-choice`, 정답 공개 시각 뒤에만 `correct-choice`).
+     - 정답 공개 전의 행에는 **문항 번호와 내가 고른 선택지의 글만** 둔다(2026-12-11 정함). 본문은 공개 뒤에 행에 보인다. 본문에 「정답」 같은 낱말이 있으면 공고 2.6.7항(공개 전 행 안에 둘 수 없는 글)에 걸리기 때문이다. 선택지의 글은 응시자가 고른 값이라 그대로 보인다. 답하지 않은 문항은 `my-choice`에 「답 없음」.
 4. **순위표**: 모두에게 보인다. 행마다 `leaderboard-row`와 그 안의 `rank`, `name`, `score`, `elapsed`. 순위표가 대회 화면 안에 있으므로 `leaderboard-link`와 `my-answers-link`는 두지 않는다.
 
 - 금지한 동작은 단추를 숨기거나 누를 수 없게 하는 것을 기본으로 하되, 서버가 거부하면 `result`에 「막힘」을 보여 준다. 승인 단추는 **누를 수 있게 두고** 규칙에 어긋나면 `result`에 「막힘: 사유」를 보여 준다. 사유에는 어떤 문항이고 어느 조건이 안 맞는지 적는다.
@@ -364,6 +382,7 @@ PRD의 주요 규칙이 어느 층에서 막히는지 정리했다. 보고서의
 - 문항마다 `attempt-question` 요소를 보이는 순서대로 두고, 선택지 4개의 `answer-choice` 요소를 **그 `attempt-question` 요소 안에** 둔다. `answer-choice`는 클릭하면 선택되는 요소(라디오 입력을 감싼 `label`)에 붙인다. 선택지의 값은 섞기 전 번호다. 번호는 정답과 무관하므로 노출해도 정답이 새지 않는다.
 - 맨 아래에 `submit-answers`. 제출하면 서버 액션이 `result`를 돌려주고 같은 화면에 보여 준다. 제출 뒤에는 입력을 잠그고 대회 화면으로 가는 링크를 둔다.
 - 이미 제출한 응시에 다시 들어오면 입력 없이 제출 결과(`제출` 또는 `지각`과 점수)와 대회 화면 링크만 보여 준다.
+- `submit-answers`는 화면의 클라이언트 코드가 준비되기 전에는 누를 수 없고, 준비된 뒤에는 시간과 상관없이 누를 수 있다(2026-12-11 정함: 준비 전에 누르면 브라우저가 주소에 값을 붙여 다시 여는 일이 생긴다). 제출이 거부되거나 실패해도 고른 답은 그대로 남는다.
 - 남은 시간, 이탈 횟수 안내(「응시 화면을 N번 벗어났습니다. 이 횟수는 출제자에게 보입니다.」)를 위쪽에 둔다. 응시자 화면의 이 문구에는 `leave-count` 표지를 붙이지 않는다(출제자 화면의 표지와 섞이지 않게).
 - 답은 제출할 때 한 번에 서버로 보낸다. 서버에 임시 저장하지 않는다. 새로 고침으로 선택이 사라지지 않도록 브라우저의 `sessionStorage`에만 임시로 보관한다(서버 규칙과 무관한 편의 기능).
 
