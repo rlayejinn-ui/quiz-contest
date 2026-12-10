@@ -1,0 +1,68 @@
+실행 시각: 2026-12-10T15:11:59.401Z
+이름표: 고치기전
+git log -1 --oneline: 47087f5 test: 배포 앱 C2(대회 50개 목록)와 T-01·T-03의 대회 표지
+git status --short:
+?? report/evidence/screens/
+?? "report/evidence/stage2-linesep/run-\352\263\240\354\271\234\353\222\244-a7c734c-2026-12-10T15-11-24-431Z.txt"
+명령: npm run test:e2e
+----- 출력 원문 시작 -----
+
+> quiz-contest@0.1.0 test:e2e
+> playwright test -c tests/e2e/playwright.config.ts --grep-invert @계정
+
+대상: https://quiz-contest-two.vercel.app (HTTP 200)
+build-sha=922d8cc, HEAD=47087f5
+origin/main=922d8cc, 배포에 영향을 주는 파일은 로컬과 같음
+
+Running 18 tests using 1 worker
+
+contest-link 전체 50개, 그 가운데 시험 대회 50개
+  ok  1 tests\e2e\c2-list.spec.ts:40:1 › C2 로그아웃 첫 화면에 대회 50개의 contest-link가 모두 보인다 (1.1s)
+정리 뒤 남은 목록 시험 대회: 0개
+  ok  2 tests\e2e\c2-list.spec.ts:50:1 › T-01 contest-link: 대회가 있을 때 로그아웃 첫 화면 (421ms)
+도착: https://github.com/login
+  ok  3 tests\e2e\github-login.spec.ts:7:3 › F-7 /의 깃허브 로그인 단추가 github.com으로 이동 (1.2s)
+도착: https://github.com/login
+  ok  4 tests\e2e\github-login.spec.ts:7:3 › F-7 /login의 깃허브 로그인 단추가 github.com으로 이동 (932ms)
+  ok  5 tests\e2e\h10-secrets.spec.ts:72:1 › H-10 검색 함수가 가짜 키 모양과 service_role JWT를 잡는다 (76ms)
+대상: https://quiz-contest-two.vercel.app — 화면 5개, 정적 파일 12개(js 11, css 1)
+소스맵(.map)을 받을 수 있는 파일: 0개
+참조는 있으나 받지 못한 것: 없음
+값 비교: SUPABASE_SECRET_KEY 함, OPENROUTER_API_KEY 못 함(값이 비어 있음)
+대조군: publishable 키 값이 있는 파일 1개
+접두사 글자(sb_secret_ 또는 sk-or-)가 있는 파일 1개(키 모양은 아래 문제 목록에서 따로 본다)
+NEXT_PUBLIC_ 이름: 없음
+문제: 없음
+  ok  6 tests\e2e\h10-secrets.spec.ts:83:1 › H-10 배포 앱의 HTML과 정적 파일에 비밀 값이 없다 (3.8s)
+  -   7 tests\e2e\h10-secrets.spec.ts:133:1 › H-10 보충: 로컬 빌드의 정적 파일 전체에 비밀 값이 없다
+src의 NEXT_PUBLIC_ 이름: NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  ok  8 tests\e2e\h10-secrets.spec.ts:147:1 › H-10 src의 NEXT_PUBLIC_ 이름이 허용 목록뿐이다 (94ms)
+/auth/callback?next=//evil.example → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok  9 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=//evil.example (코드 없음) (556ms)
+/auth/callback?next=//evil.example&code=h14-invalid-code → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok 10 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=//evil.example (틀린 코드) (568ms)
+/auth/callback?next=https://evil.example → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok 11 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=https://evil.example (코드 없음) (662ms)
+/auth/callback?next=https://evil.example&code=h14-invalid-code → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok 12 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=https://evil.example (틀린 코드) (541ms)
+/auth/callback?next=/\evil.example → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok 13 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=/\evil.example (코드 없음) (534ms)
+/auth/callback?next=/\evil.example&code=h14-invalid-code → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok 14 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=/\evil.example (틀린 코드) (919ms)
+/auth/callback?next=javascript:alert(document.domain) → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok 15 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=javascript:alert(document.domain) (코드 없음) (532ms)
+/auth/callback?next=javascript:alert(document.domain)&code=h14-invalid-code → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok 16 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=javascript:alert(document.domain) (틀린 코드) (640ms)
+① 이 화면에 있는 공고 표지 7개: login-email, login-password, login-submit, login-github, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+  ok 17 tests\e2e\testids.spec.ts:52:1 › T-01 첫 화면, 로그아웃 (375ms)
+① 이 화면에 있는 공고 표지 7개: login-email, login-password, login-submit, login-github, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+  ok 18 tests\e2e\testids.spec.ts:59:1 › T-02 /login, 로그아웃 (327ms)
+
+  1 skipped
+  17 passed (18.3s)
+----- 출력 원문 끝 -----
+종료 코드: 0
