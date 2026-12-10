@@ -1,0 +1,47 @@
+실행 시각: 2026-12-10T16:25:02.530Z
+이름표: 고치기전
+git log -1 --oneline: c64a660 docs: 사례 6의 승인 막힘 화면(고치기 전)
+git status --short:
+ M tests/e2e-local/contest.spec.ts
+ M tests/e2e-local/fake-supabase.mjs
+?? report/evidence/screens/
+명령: npx playwright test -g "AI"
+----- 출력 원문 시작 -----
+
+Running 3 tests using 1 worker
+
+T-05 대회 화면(출제자, 시작 전)
+① 이 화면에 있는 공고 표지 18개: logout, question-body, question-choice-1, question-choice-2, question-choice-3, question-choice-4, question-correct, question-save, source-text, source-save, ai-draft, question-criterion, question-evidence, question-evidence-source, question-approve, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+F-8 result: 실패: AI를 쓸 수 없습니다(키가 설정되지 않음). AI 초안을 만들지 못했습니다. 아래 칸에 직접 입력하세요
+  ok 1 tests\e2e-local\contest.spec.ts:90:1 › F-2, C4, C5, F-8, T-05, H-13: 자료, 문항, 승인, AI 초안 실패 안내 (1.0s)
+  x  2 tests\e2e-local\contest.spec.ts:158:1 › 출처가 빈 초안은 카드에서 출처를 넣어 승인할 수 있다(AI 초안) (5.4s)
+next=javascript:alert(document.domain) → 307 Location: / (출처 http://localhost:3100)
+  ok 3 tests\e2e-local\redirect.spec.ts:15:3 › E-04 로그인 성공 뒤 next=javascript:alert(document.domain) → / (485ms)
+
+
+  1) tests\e2e-local\contest.spec.ts:158:1 › 출처가 빈 초안은 카드에서 출처를 넣어 승인할 수 있다(AI 초안) ─────────────────
+
+    TimeoutError: locator.fill: Timeout 5000ms exceeded.
+    Call log:
+      - waiting for locator('article').filter({ has: getByText('출처를 나중에 넣는 초안', { exact: true }) }).getByLabel('근거의 출처 입력')
+
+
+      165 |   await expect(카드(page, 본문)).toContainText("근거의 출처: (없음)");
+      166 |
+    > 167 |   await 카드(page, 본문).getByLabel("근거의 출처 입력").fill("가상 안내문", { timeout: 5_000 });
+          |                                              ^
+      168 |   await 카드(page, 본문).getByRole("button", { name: "출처 저장" }).click();
+      169 |   await expect(결과(page)).toHaveText("출처를 저장했습니다");
+      170 |   await expect(카드(page, 본문)).toContainText("근거의 출처: 가상 안내문");
+        at C:\Users\User\Desktop\quiz-contest\tests\e2e-local\contest.spec.ts:167:46
+
+    Error Context: test-results\contest-출처가-빈-초안은-카드에서-출처를-넣어-승인할-수-있다-AI-초안-\error-context.md
+
+  1 failed
+    tests\e2e-local\contest.spec.ts:158:1 › 출처가 빈 초안은 카드에서 출처를 넣어 승인할 수 있다(AI 초안) ──────────────────
+  2 passed (12.6s)
+[WebServer] AI 초안 실패: OPENROUTER_API_KEY 없음
+----- 출력 원문 끝 -----
+종료 코드: 1
