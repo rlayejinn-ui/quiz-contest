@@ -1,0 +1,32 @@
+실행 시각: 2026-12-10T16:04:39.094Z
+이름표: 고친뒤
+git log -1 --oneline: 0de339f fix: AI 초안 실패의 원인을 화면 문구와 서버 로그에 구분해 남김
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage2-ai-fail/02-vercel-log-3fc27c4.txt
+?? report/evidence/stage2-ai-fail/03-conversation-before.png
+?? "report/evidence/stage2-ai-fail/run-\352\263\240\354\271\230\352\270\260\354\240\204-a8ae1c9-2026-12-10T16-02-25-797Z.txt"
+명령: npx vitest run src/lib/ai.test.ts && npx vitest run -c tests/checks/ai-live.vitest.config.mts ai-bad-key
+----- 출력 원문 시작 -----
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  01:04:39
+   Duration  142ms (tests 54%, import 23%, transform 16%, worker 7%)
+
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+{"결과":{"성공":false,"이유":"AI 키에 쓸 수 없는 글자가 있습니다(OPENROUTER_API_KEY를 다시 넣으세요)"},"걸린초":0}
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  01:04:40
+   Duration  107ms (import 44%, transform 37%, tests 10%, worker 9%, environment 1%)
+
+AI 초안 실패: OPENROUTER_API_KEY에 쓸 수 없는 글자가 있음(공백, 줄바꿈, 영문이 아닌 글자)
+----- 출력 원문 끝 -----
+종료 코드: 0

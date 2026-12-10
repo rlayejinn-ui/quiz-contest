@@ -1,0 +1,27 @@
+실행 시각: 2026-12-10T16:02:25.797Z
+이름표: 고치기전
+git log -1 --oneline: a8ae1c9 docs: 사례 7(배포 앱 AI 초안 실패, 원인 구분 불가) 고치기 전 기록
+git status --short:
+ M tests/checks/ai-live.vitest.config.mts
+?? report/evidence/screens/
+?? report/evidence/stage2-ai-fail/02-vercel-log-3fc27c4.txt
+?? report/evidence/stage2-ai-fail/03-conversation-before.png
+?? tests/checks/ai-bad-key.test.ts
+명령: npx vitest run -c tests/checks/ai-live.vitest.config.mts ai-bad-key
+----- 출력 원문 시작 -----
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+{"결과":{"성공":false,"이유":"AI 응답을 쓸 수 없었습니다"},"걸린초":0.071}
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  01:02:26
+   Duration  200ms (tests 65%, transform 25%, import 8%, worker 2%)
+
+AI 시도 실패 { '모델': 'nvidia/nemotron-3.5-super-vl:free', '이유': '연결' }
+AI 시도 실패 { '모델': 'meta/muse-ember-1.1:free', '이유': '연결' }
+AI 시도 실패 { '모델': '~recursive/flint-latest:free', '이유': '연결' }
+AI 시도 실패 { '모델': 'recursive/flint-v1.1:free', '이유': '연결' }
+----- 출력 원문 끝 -----
+종료 코드: 0

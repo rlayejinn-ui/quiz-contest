@@ -1,0 +1,11 @@
+Vercel Runtime Logs에서 클로드가 2026-12-11에 읽어 옮긴 글(화면 캡처가 아니라 페이지의 글자를 옮긴 것).
+프로젝트 quiz-contest, Environment production, Branch main, 배포 dpl_25Jjfm7JDvwE8PAuvTSja5RWqior
+요청: POST /contests/34b530c9-3993-4c8d-b757-d50a7ff5ec15 (상태 200), Region icn1, Runtime nodejs26.x
+Request ID qthx5-1796918177101-3764fe098e4a, Level Error, Stream stderr
+
+DEC 11 00:56:17.585  AI 시도 실패 { 모델: "nvidia/nemotron-3.5-super-vl:free", 이유: "연결" }
+DEC 11 00:56:17.586  AI 시도 실패 { '모델': 'meta/muse-ember-1.1:free', '이유': '연결' }
+DEC 11 00:56:17.586  AI 시도 실패 { '모델': '~recursive/flint-latest:free', '이유': '연결' }
+DEC 11 00:56:17.586  AI 시도 실패 { '모델': 'recursive/flint-v1.1:free', '이유': '연결' }
+
+같은 시간대(최근 30분)의 Error 로그는 이 4줄뿐이다. 「모델 목록 조회 실패」 줄은 없다.
