@@ -1,0 +1,18 @@
+실행 시각: 2026-12-10T15:29:16.673Z
+이름표: 고친뒤
+git log -1 --oneline: e2ba17b fix: AI 시도의 시간 상한이 응답 본문 읽기에도 걸리게 하고 상한을 35초로 올림
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage2-ai-timeout/
+명령: npx vitest run src/lib/ai.test.ts
+----- 출력 원문 시작 -----
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  00:29:17
+   Duration  145ms (tests 52%, import 23%, transform 17%, worker 7%)
+----- 출력 원문 끝 -----
+종료 코드: 0

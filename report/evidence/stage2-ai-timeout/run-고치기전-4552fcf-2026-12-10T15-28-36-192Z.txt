@@ -1,0 +1,44 @@
+실행 시각: 2026-12-10T15:28:36.192Z
+이름표: 고치기전
+git log -1 --oneline: 4552fcf 작업 중: AI 시도의 시간 상한이 본문 읽기에 걸리지 않음(시험 추가, 확인 전)
+git status --short:
+?? report/evidence/screens/
+명령: npx vitest run src/lib/ai.test.ts
+----- 출력 원문 시작 -----
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+ ❯ src/lib/ai.test.ts (13 tests | 1 failed) 25ms
+   ❯ 초안만들기 (13)
+     × 응답 머리글만 먼저 오고 본문이 늦는 시도도 시간 상한에서 끊고 다음 모델로 간다 5ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  00:28:37
+   Duration  152ms (tests 42%, transform 38%, import 15%, worker 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/ai.test.ts > 초안만들기 > 응답 머리글만 먼저 오고 본문이 늦는 시도도 시간 상한에서 끊고 다음 모델로 간다
+AssertionError: expected [ 'm/one:free' ] to deeply equal [ 'm/one:free', 'm/two:free' ]
+
+- Expected
++ Received
+
+  [
+    "m/one:free",
+-   "m/two:free",
+  ]
+
+ ❯ src/lib/ai.test.ts:192:21
+    190|       await vi.advanceTimersByTimeAsync(60_000);
+    191|       const 결과 = await 약속;
+    192|       expect(채팅모델들).toEqual(["m/one:free", "m/two:free"]);
+       |                     ^
+    193|       expect(결과.성공).toBe(true);
+    194|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+----- 출력 원문 끝 -----
+종료 코드: 1
