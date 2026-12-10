@@ -1,0 +1,37 @@
+실행 시각: 2026-12-10T22:26:50.886Z
+이름표: 고치기전
+git log -1 --oneline: 1283597 test: 응시 테이블·함수 거부 시험과 동시 시작·동점 확인 스크립트
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage3-deploy-check/
+?? report/evidence/stage3-reload-leave/01-conversation-before-be0f818.png
+?? report/evidence/stage3-reload-leave/02-conversation-reload-count-table.png
+?? report/evidence/stage3-reload-leave/03-conversation-before-be0f818-clock.png
+?? report/evidence/stage3-reload-leave/04-conversation-playwright-calls.png
+명령: node tests/live/rank-and-double-start.mjs
+----- 출력 원문 시작 -----
+대회 번호: 117618cf-6460-416e-b85c-b126e12c7ce3
+✓ 시작 전 응시 시작 거부 → 400 qz:막힘:대회가 시작되기 전이라 응시할 수 없습니다
+✓ 출제자의 자기 대회 응시 거부 → 400 qz:막힘:자기 대회에는 응시할 수 없습니다
+시작까지 83초 기다림
+✓ 응시자1 동시 10번 시작: 모두 성공 → 200,200,200,200,200,200,200,200,200,200
+✓ 응시자1 동시 10번 시작: 응시 번호 1개, 새로 만든 응답 1개 → 번호 1개, 새로 1개
+✓ 응시자2 동시 10번 시작: 모두 성공 → 200,200,200,200,200,200,200,200,200,200
+✓ 응시자2 동시 10번 시작: 응시 번호 1개, 새로 만든 응답 1개 → 번호 1개, 새로 1개
+✓ DB의 응시 행은 2개 → 2
+✓ 남의 응시 번호로 제출 거부 → 400 qz:막힘:내 응시가 아닙니다
+✓ 선택지 번호 0 거부 → 400 qz:막힘:입력을 확인하세요(선택지 번호는 1~4)
+✓ 선택지 번호 5 거부 → 400 qz:막힘:입력을 확인하세요(선택지 번호는 1~4)
+✓ 선택지 번호 문자열 거부 → 400 qz:막힘:입력을 확인하세요(선택지 번호는 1~4)
+✓ 같은 문항의 답 두 번 거부 → 400 qz:막힘:입력을 확인하세요(같은 문항의 답이 두 번 있습니다)
+✓ 남의 응시에 이탈 기록 안 됨 → 400 {"code":"P0001","details":null,"hint":null,"message":"qz:막힘:화면 이탈을 기록할 수 없습니다"}
+✓ 두 사람 동시 제출: 정시, 4점 → [{"late":false,"score":4},{"late":false,"score":4}]
+✓ 같은 응시 다시 제출 거부 → 400 qz:막힘:이미 냈음
+✓ 제출한 응시에는 이탈 기록 안 됨, 점수 그대로 → 응답 400 {"code":"P0001","details":null,"hint":null,"message":"qz:막힘:화면 이탈을 기록할 수 없습니다"}, 행 {"score":4,"leave_count":0}
+순위표: [{"rank":1,"display_name":"응시자1","score":4,"elapsed":0},{"rank":1,"display_name":"응시자2","score":4,"elapsed":0}]
+✓ 점수와 시간이 같은 두 사람은 모두 1위 → 1:응시자1:4점:0초 1:응시자2:4점:0초
+
+대회 번호 117618cf-6460-416e-b85c-b126e12c7ce3, 응시자1의 응시 번호 d050976f-f134-470d-bc33-71c8e21dc666
+모두 통과
+----- 출력 원문 끝 -----
+종료 코드: 0

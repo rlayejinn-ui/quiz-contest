@@ -1,0 +1,32 @@
+실행 시각: 2026-12-10T22:31:11.459Z
+이름표: 고치기전
+git log -1 --oneline: 1283597 test: 응시 테이블·함수 거부 시험과 동시 시작·동점 확인 스크립트
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage3-deploy-check/
+?? report/evidence/stage3-reload-leave/01-conversation-before-be0f818.png
+?? report/evidence/stage3-reload-leave/02-conversation-reload-count-table.png
+?? report/evidence/stage3-reload-leave/03-conversation-before-be0f818-clock.png
+?? report/evidence/stage3-reload-leave/04-conversation-playwright-calls.png
+?? tests/live/anon-testids.mjs
+명령: node tests/live/anon-testids.mjs 117618cf-6460-416e-b85c-b126e12c7ce3
+----- 출력 원문 시작 -----
+
+== T-01 첫 화면(외부인)
+① 이 화면에 있는 공고 표지 8개: login-email, login-password, login-submit, login-github, contest-link, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+
+== T-02 /login(외부인)
+① 이 화면에 있는 공고 표지 7개: login-email, login-password, login-submit, login-github, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+
+== T-12 대회 화면(외부인)
+① 이 화면에 있는 공고 표지 8개: result, leaderboard-row, rank, name, score, elapsed, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+
+{"순위표":["1 응시자1 4 0","1 응시자2 4 0","3 응시자3 4 26"],"숫자만":true,"이메일":false,"응시시작_내답안_자료":[0,0,0],"build":"bfeee88"}
+----- 출력 원문 끝 -----
+종료 코드: 0

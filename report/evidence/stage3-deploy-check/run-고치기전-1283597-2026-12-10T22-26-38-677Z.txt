@@ -1,0 +1,53 @@
+실행 시각: 2026-12-10T22:26:38.677Z
+이름표: 고치기전
+git log -1 --oneline: 1283597 test: 응시 테이블·함수 거부 시험과 동시 시작·동점 확인 스크립트
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage3-reload-leave/01-conversation-before-be0f818.png
+?? report/evidence/stage3-reload-leave/02-conversation-reload-count-table.png
+?? report/evidence/stage3-reload-leave/03-conversation-before-be0f818-clock.png
+?? report/evidence/stage3-reload-leave/04-conversation-playwright-calls.png
+명령: npx vitest run --config vitest.db.config.mts attempts.test
+----- 출력 원문 시작 -----
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+{"시험":"H-01","키":"publishable","요청":"GET qz_attempts?select=*&limit=1","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_attempts TO anon;\",\"message\":\"permission denied for table qz_attempts\"}"}
+{"시험":"H-01","키":"publishable","요청":"POST qz_attempts","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.qz_attempts TO anon;\",\"message\":\"permission denied for table qz_attempts\"}"}
+{"시험":"H-01","키":"publishable","요청":"PATCH qz_attempts?id=eq.00000000-0000-0000-0000-000000000000","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.qz_attempts TO anon;\",\"message\":\"permission denied for table qz_attempts\"}"}
+{"시험":"H-01","키":"publishable","요청":"DELETE qz_attempts?id=eq.00000000-0000-0000-0000-000000000000","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, DELETE ON public.qz_attempts TO anon;\",\"message\":\"permission denied for table qz_attempts\"}"}
+ ✓ tests/db/attempts.test.ts > H-01 publishable 키로 응시 테이블 직접 접근 > qz_attempts: 읽기와 쓰기 거부 682ms
+{"시험":"H-01","키":"publishable","요청":"GET qz_responses?select=*&limit=1","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_responses TO anon;\",\"message\":\"permission denied for table qz_responses\"}"}
+{"시험":"H-01","키":"publishable","요청":"POST qz_responses","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.qz_responses TO anon;\",\"message\":\"permission denied for table qz_responses"}
+{"시험":"H-01","키":"publishable","요청":"PATCH qz_responses?attempt_id=eq.00000000-0000-0000-0000-000000000000","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.qz_responses TO anon;\",\"message\":\"permission denied for table qz_responses"}
+{"시험":"H-01","키":"publishable","요청":"DELETE qz_responses?attempt_id=eq.00000000-0000-0000-0000-000000000000","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, DELETE ON public.qz_responses TO anon;\",\"message\":\"permission denied for table qz_responses"}
+ ✓ tests/db/attempts.test.ts > H-01 publishable 키로 응시 테이블 직접 접근 > qz_responses: 읽기와 쓰기 거부 343ms
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_start_attempt","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_start_attempt\"}"}
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_start_attempt 거부 66ms
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_attempt_view","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_attempt_view\"}"}
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_submit_attempt","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_submit_attempt\"}"}
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_record_leave","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_record_leave\"}"}
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_attempt_view 거부 45ms
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_submit_attempt 거부 47ms
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_record_leave 거부 40ms
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_my_answers","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_my_answers\"}"}
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_leaderboard","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_leaderboard\"}"}
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_setter_attempts","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_setter_attempts\"}"}
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_my_answers 거부 47ms
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_leaderboard 거부 64ms
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_setter_attempts 거부 34ms
+{"시험":"H-04","키":"secret","요청":"PATCH qz_attempts?id=eq.00000000-0000-0000-0000-000000000000","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT UPDATE ON public.qz_attempts TO service_role;\",\"message\":\"permission denied for table qz_attempts\"}"}
+{"시험":"H-04","키":"secret","요청":"POST qz_attempts","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT INSERT ON public.qz_attempts TO service_role;\",\"message\":\"permission denied for table qz_attempts\"}"}
+ ✓ tests/db/attempts.test.ts > H-04 secret 키로도 점수와 답을 직접 쓸 수 없음 > qz_attempts의 점수, 시각, 이탈 횟수 직접 수정 거부 43ms
+{"시험":"H-04","키":"secret","요청":"DELETE qz_attempts?id=eq.00000000-0000-0000-0000-000000000000","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT DELETE ON public.qz_attempts TO service_role;\",\"message\":\"permission denied for table qz_attempts\"}"}
+{"시험":"H-04","키":"secret","요청":"POST qz_responses","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.qz_responses TO service_role;\",\"message\":\"permission denied for table qz_r"}
+{"시험":"H-04","키":"secret","요청":"PATCH qz_responses?attempt_id=eq.00000000-0000-0000-0000-000000000000","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.qz_responses TO service_role;\",\"message\":\"permission denied for table qz_r"}
+ ✓ tests/db/attempts.test.ts > H-04 secret 키로도 점수와 답을 직접 쓸 수 없음 > qz_attempts 직접 삽입과 삭제 거부 88ms
+ ✓ tests/db/attempts.test.ts > H-04 secret 키로도 점수와 답을 직접 쓸 수 없음 > qz_responses 직접 쓰기 거부 85ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  07:26:39
+   Duration  1.81s (tests 98%, transform 1%, import 1%)
+----- 출력 원문 끝 -----
+종료 코드: 0
