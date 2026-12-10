@@ -1,0 +1,15 @@
+실행 시각: 2026-12-10T23:00:14.536Z
+이름표: 고치기전
+git log -1 --oneline: afdc5bc test: 로그인한 사용자의 직접 접근 거부 시험 결과(사용자 실행)
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage4-db/
+?? report/evidence/stage4-deploy/
+?? "report/\354\260\270\352\263\240/"
+명령: node tests/checks/secrets.mjs
+----- 출력 원문 시작 -----
+명령: git grep -nE "sb_secret_[A-Za-z0-9_-]{10,}|sk-or-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}" -- . ":(exclude)docs/기말*"
+git grep 종료 코드: 1 (1이면 일치 없음)
+판정: 통과(값이 나오지 않음)
+----- 출력 원문 끝 -----
+종료 코드: 0

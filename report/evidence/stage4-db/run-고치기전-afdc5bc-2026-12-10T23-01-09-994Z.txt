@@ -1,0 +1,16 @@
+실행 시각: 2026-12-10T23:01:09.994Z
+이름표: 고치기전
+git log -1 --oneline: afdc5bc test: 로그인한 사용자의 직접 접근 거부 시험 결과(사용자 실행)
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage4-db/
+?? report/evidence/stage4-deploy/
+?? report/evidence/stage4-repo/
+?? "report/\354\260\270\352\263\240/"
+?? tests/live/hole-check.mjs
+명령: node tests/live/hole-check.mjs 만들기
+----- 출력 원문 시작 -----
+대회 083d2fb2-3f28-4832-b29a-6fc3062b4710
+문항 e85c9b04-f870-445f-a221-fdc5b678e4b5
+----- 출력 원문 끝 -----
+종료 코드: 0

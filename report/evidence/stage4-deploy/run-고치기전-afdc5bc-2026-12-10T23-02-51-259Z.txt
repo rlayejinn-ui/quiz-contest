@@ -1,0 +1,19 @@
+실행 시각: 2026-12-10T23:02:51.259Z
+이름표: 고치기전
+git log -1 --oneline: afdc5bc test: 로그인한 사용자의 직접 접근 거부 시험 결과(사용자 실행)
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage4-db/
+?? report/evidence/stage4-deploy/
+?? report/evidence/stage4-repo/
+?? "report/\354\260\270\352\263\240/"
+?? tests/live/hole-check.mjs
+명령: node C:\Users\User\AppData\Local/Temp/claude/s/753559962830/scratchpad/h20.mjs
+----- 출력 원문 시작 -----
+첫 화면(외부인)에 날 <img onerror 태그: false / 글자로 바뀐 것: true
+{"경로":"/","상태":200,"이동":"(없음)","캐시":"private, no-cache, no-store, max-age=0, must-revalidate","nosniff":"nosniff","프레임":"frame-ancestors 'none'","참조":"strict-origin-when-cross-origin"}
+{"경로":"/login","상태":200,"이동":"(없음)","캐시":"private, no-cache, no-store, max-age=0, must-revalidate","nosniff":"nosniff","프레임":"frame-ancestors 'none'","참조":"strict-origin-when-cross-origin"}
+{"경로":"/contests/117618cf-6460-416e-b85c-b126e12c7ce3","상태":200,"이동":"(없음)","캐시":"private, no-cache, no-store, max-age=0, must-revalidate","nosniff":"nosniff","프레임":"frame-ancestors 'none'","참조":"strict-origin-when-cross-origin"}
+{"경로":"/contests/new","상태":307,"이동":"/login","캐시":"private, no-cache, no-store, max-age=0, must-revalidate","nosniff":"nosniff","프레임":"frame-ancestors 'none'","참조":"strict-origin-when-cross-origin"}
+----- 출력 원문 끝 -----
+종료 코드: 0

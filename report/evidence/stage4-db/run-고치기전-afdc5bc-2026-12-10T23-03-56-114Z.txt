@@ -1,0 +1,16 @@
+실행 시각: 2026-12-10T23:03:56.114Z
+이름표: 고치기전
+git log -1 --oneline: afdc5bc test: 로그인한 사용자의 직접 접근 거부 시험 결과(사용자 실행)
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage4-db/
+?? report/evidence/stage4-deploy/
+?? report/evidence/stage4-repo/
+?? report/rule-audit.md
+?? "report/\354\260\270\352\263\240/"
+?? tests/live/hole-check.mjs
+명령: node tests/live/hole-check.mjs 지우기
+----- 출력 원문 시작 -----
+지운 시험 대회 1개, 남은 것 0개
+----- 출력 원문 끝 -----
+종료 코드: 0

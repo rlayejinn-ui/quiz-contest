@@ -1,0 +1,16 @@
+실행 시각: 2026-12-10T23:02:50.751Z
+이름표: 고치기전
+git log -1 --oneline: afdc5bc test: 로그인한 사용자의 직접 접근 거부 시험 결과(사용자 실행)
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage4-db/
+?? report/evidence/stage4-deploy/
+?? report/evidence/stage4-repo/
+?? "report/\354\260\270\352\263\240/"
+?? tests/live/hole-check.mjs
+명령: node tests/live/hole-check.mjs 상태
+----- 출력 원문 시작 -----
+{"번호":"083d2fb2-3f28-4832-b29a-6fc3062b4710","제목":"[시험] 권한 확인 <img src=x onerror=alert(1)>","출제자1_것":true,"자료":"<script>alert(1)</script> 가람 도서관은 2층 건물이다.","문항들":[{"body":"<b>가람 도서관</b>은 몇 층인가? <script>alert(2)</script>","approved":false,"evidence_source":"가상 안내문"}]}
+「[시험] 권한 확인」 대회 수: 1
+----- 출력 원문 끝 -----
+종료 코드: 0

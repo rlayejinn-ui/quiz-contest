@@ -1,0 +1,26 @@
+실행 시각: 2026-12-10T23:01:19.595Z
+이름표: 고치기전
+git log -1 --oneline: afdc5bc test: 로그인한 사용자의 직접 접근 거부 시험 결과(사용자 실행)
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage4-db/
+?? report/evidence/stage4-deploy/
+?? report/evidence/stage4-repo/
+?? "report/\354\260\270\352\263\240/"
+?? tests/live/hole-check.mjs
+명령: node tests/live/hole-check.mjs 시작뒤 117618cf-6460-416e-b85c-b126e12c7ce3
+----- 출력 원문 시작 -----
+✓ 거부 POST rpc/qz_update_contest → 400 qz:막힘:대회가 시작되어 바꿀 수 없습니다
+✓ 거부 POST rpc/qz_delete_contest → 400 qz:막힘:대회가 시작되어 바꿀 수 없습니다
+✓ 거부 POST rpc/qz_save_source → 400 qz:막힘:대회가 시작되어 바꿀 수 없습니다
+✓ 거부 POST rpc/qz_save_question → 400 qz:막힘:대회가 시작되어 바꿀 수 없습니다
+✓ 거부 POST rpc/qz_save_question → 400 qz:막힘:대회가 시작되어 바꿀 수 없습니다
+✓ 거부 POST rpc/qz_delete_question → 400 qz:막힘:대회가 시작되어 바꿀 수 없습니다
+✓ 거부 POST rpc/qz_set_approval → 400 qz:막힘:대회가 시작되어 바꿀 수 없습니다
+✓ 거부 PATCH qz_contests → 403 permission denied for table qz_contests
+✓ 거부 PATCH qz_questions → 403 permission denied for table qz_questions
+✓ 거부 DELETE qz_questions → 403 permission denied for table qz_questions
+✓ 거부 PATCH qz_attempts → 403 permission denied for table qz_attempts
+문항 5개, 시도 전과 같음: true
+----- 출력 원문 끝 -----
+종료 코드: 0
