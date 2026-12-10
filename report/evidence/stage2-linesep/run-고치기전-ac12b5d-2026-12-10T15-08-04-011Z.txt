@@ -1,0 +1,72 @@
+실행 시각: 2026-12-10T15:08:04.011Z
+이름표: 고치기전
+git log -1 --oneline: ac12b5d 작업 중: 0004 적용 확인에서 U+2028, U+2029 정규화 차이 발견(확인 전)
+git status --short:
+?? report/evidence/screens/
+명령: npx vitest run --config vitest.db.config.mts tests/db/contests.test.ts -t qz_normalize
+----- 출력 원문 시작 -----
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+ ↓ tests/db/contests.test.ts > H-01, H-02 publishable 키로 새 테이블과 함수에 직접 접근 > qz_contests: 읽기, 삽입, 갱신, 삭제가 모두 거부된다
+ ↓ tests/db/contests.test.ts > H-01, H-02 publishable 키로 새 테이블과 함수에 직접 접근 > qz_contest_sources: 읽기, 삽입, 갱신, 삭제가 모두 거부된다
+ ↓ tests/db/contests.test.ts > H-01, H-02 publishable 키로 새 테이블과 함수에 직접 접근 > qz_questions: 읽기, 삽입, 갱신, 삭제가 모두 거부된다
+ ↓ tests/db/contests.test.ts > H-01, H-02 publishable 키로 새 테이블과 함수에 직접 접근 > 새 RPC 11개 이하가 모두 거부된다(영번호라 허용되더라도 바뀌는 것이 없다)
+ ↓ tests/db/contests.test.ts > H-01, H-02 publishable 키로 새 테이블과 함수에 직접 접근 > secret 키로도 테이블에 직접 쓸 수 없다(함수로만 쓴다)
+ ↓ tests/db/contests.test.ts > B-04 대회 길이, B-05 시작 시각 > 5분 59초와 24시간 1초는 거부, 6분과 24시간은 저장
+ ↓ tests/db/contests.test.ts > B-04 대회 길이, B-05 시작 시각 > 지금보다 5초 앞선 시작은 거부, 2분 뒤 시작은 저장
+ ↓ tests/db/contests.test.ts > B-10 입력 길이 경계 > 시험용 대회
+ ↓ tests/db/contests.test.ts > B-10 입력 길이 경계 > 자료 20000자는 저장, 20001자는 막힘
+ ↓ tests/db/contests.test.ts > B-10 입력 길이 경계 > 제목 100자는 저장, 101자는 막힘
+ ↓ tests/db/contests.test.ts > B-10 입력 길이 경계 > 본문, 선택지, 판단 기준, 근거 문장, 근거의 출처의 상한과 상한 + 1
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 자료가 있는 시험용 대회
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「가장」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「가장」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「최초」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「최초」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「최고」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「최고」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「제일」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「제일」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「최대」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「최대」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「최소」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「최소」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인
+ ↓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 근거 문장 한 글자 다름, 근거의 출처 없음, 선택지 공백만 다름은 막힘
+ ↓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 출제자1의 대회와 문항
+ ↓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 응시자와 외부인의 개최, 문항 저장, 승인이 거부된다
+ ↓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 다른 출제자의 수정, 삭제, 자료, 문항, 승인이 거부된다
+ ↓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 정답 번호 0, 5와 선택지 3개, 5개는 막힘이고 숫자가 아닌 값과 소수는 오류다
+ ↓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 없는 문항 번호는 막힘이다
+ ↓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 목록 함수는 정해진 열만 돌려준다(이메일과 사용자 번호 없음)
+{"시험":"normalize 일치","비교":19,"다른것":["U+2028","U+2029"]}
+{"시험":"정리","만든":0,"삭제실패":0,"남은시험대회":0}
+ × tests/db/contests.test.ts > qz_normalize(SQL)와 정규화(TS)가 같은 결과를 낸다 > 공백 후보 19개를 앞, 가운데(두 번), 뒤에 넣어 비교한다 600ms
+   → expected [ 'U+2028', 'U+2029' ] to deeply equal []
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 31 skipped (32)
+   Start at  00:08:04
+   Duration  933ms (tests 98%, import 1%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/db/contests.test.ts > qz_normalize(SQL)와 정규화(TS)가 같은 결과를 낸다 > 공백 후보 19개를 앞, 가운데(두 번), 뒤에 넣어 비교한다
+AssertionError: expected [ 'U+2028', 'U+2029' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "U+2028",
++   "U+2029",
++ ]
+
+ ❯ tests/db/contests.test.ts:359:17
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+----- 출력 원문 끝 -----
+종료 코드: 1

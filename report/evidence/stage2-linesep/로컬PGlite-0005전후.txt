@@ -1,0 +1,23 @@
+실행 시각: 2026-12-10T15:09:01.842Z
+이름표: 고친뒤
+git log -1 --oneline: ac12b5d 작업 중: 0004 적용 확인에서 U+2028, U+2029 정규화 차이 발견(확인 전)
+git status --short:
+ M tests/db/contests.test.ts
+?? db/migrations/0005_normalize_escapes.sql
+?? report/evidence/screens/
+?? report/evidence/stage2-linesep/
+?? src/lib/migrations.test.ts
+?? tests/db-local/migration-0005.mjs
+명령: node tests/db-local/migration-0005.mjs
+----- 출력 원문 시작 -----
+✓ 0005 전에 TS와 다른 글자 → U+2028,U+2029
+✓ 0005 뒤에 TS와 다른 글자 → (없음)
+✓ 0005 뒤 security definer, service_role 실행, anon 실행 → true,true,false
+✓ 0005 파일은 보통 글자와 한글뿐 → false
+실패 0개
+(node:22552) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/User/Desktop/quiz-contest/src/lib/normalize.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\User\Desktop\quiz-contest\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+----- 출력 원문 끝 -----
+종료 코드: 0

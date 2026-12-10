@@ -40,7 +40,7 @@ const rpc = (함수: string, 인자: unknown, 종류: 키종류 = "secret") => �
 function 기록(시험: string, r: 응답) {
   let 본문 = JSON.stringify(r.본문) ?? "";
   for (const 값 of Object.values(번호)) 본문 = 본문.replaceAll(값, "(사용자 번호)");
-  console.log(JSON.stringify({ 시험, 상태: r.상태, 본문: 본문.length > 300 ? `${본문.slice(0, 300)}…` : 본문 }));
+  console.log(JSON.stringify({ 시험, 상태: r.상태, 본문: 본문.length > 300 ? `${본문.slice(0, 300)}\u2026` : 본문 }));
 }
 
 const 메시지 = (r: 응답) =>
@@ -341,8 +341,8 @@ describe("H-12 역할과 소유, H-13 입력 검증", () => {
 
 describe("qz_normalize(SQL)와 정규화(TS)가 같은 결과를 낸다", () => {
   const 문자들 = [
-    "\t", "\n", "\v", "\f", "\r", " ", " ", " ", " ", " ", " ", " ", " ", " ",
-    "　", "﻿", "\u0085", "᠎", "​",
+    "\t", "\n", "\v", "\f", "\r", " ", "\u00a0", "\u1680", "\u2000", "\u200a", "\u2028", "\u2029", "\u202f", "\u205f",
+    "\u3000", "\ufeff", "\u0085", "\u180e", "\u200b",
   ];
   it(`공백 후보 ${문자들.length}개를 앞, 가운데(두 번), 뒤에 넣어 비교한다`, async () => {
     const 다른것: string[] = [];
