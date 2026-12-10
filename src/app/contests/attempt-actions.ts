@@ -4,7 +4,9 @@
 // 제출과 이탈 기록은 화면을 다시 그리지 않는다. 응시 화면의 문항과 고른 답이 그대로 남아야 한다.
 import { redirect } from "next/navigation";
 import type { 동작결과 } from "@/app/contests/actions";
+import { 원래번호로 } from "@/lib/attempt-rows";
 import { 답안모으기 } from "@/lib/attempt-screen";
+import { 응시대회읽기, 응시화면읽기 } from "@/lib/attempts";
 import { 현재사용자 } from "@/lib/auth";
 import { 식별자로읽기 } from "@/lib/form";
 import { 데이터베이스오류를문구로, 막힘, 실패, 제출결과문구 } from "@/lib/result";
@@ -41,10 +43,17 @@ export async function 답안제출(폼: FormData): Promise<동작결과> {
   const 답들 = 답안모으기(폼);
   if (!응시번호 || !답들) return { 문구: 막힘("입력을 확인하세요(답안)"), 성공: false };
 
+  // 브라우저가 보낸 값은 화면 위치다. 내 응시의 섞기 결과로 원래 번호를 되돌린다(DESIGN 9.3절).
+  // 내 응시가 아니거나 이미 냈으면 빈 답을 넘겨 DB가 「막힘」의 이유를 말하게 한다.
+  const 대회 = await 응시대회읽기(확인.번호, 응시번호);
+  const 응시 = 대회 ? await 응시화면읽기(확인.번호, 대회) : null;
+  const 원래답들 = !응시 || 응시.제출 ? [] : 원래번호로(답들, 응시.문항들);
+  if (!원래답들) return { 문구: 막힘("입력을 확인하세요(답안)"), 성공: false };
+
   const { data, error } = await 관리자클라이언트만들기().rpc("qz_submit_attempt", {
     p_player: 확인.번호,
     p_attempt: 응시번호,
-    p_answers: 답들,
+    p_answers: 원래답들,
   });
   if (error) return { 문구: 데이터베이스오류를문구로(error), 성공: false };
 

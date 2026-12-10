@@ -34,6 +34,18 @@ export async function 내응시상태읽기(사용자번호: string, 대회번�
   return data.submitted_at === null ? "응시중" : "제출";
 }
 
+/** 내 응시가 속한 대회 번호. 내 응시가 아니면 null. */
+export async function 응시대회읽기(사용자번호: string, 응시번호: string): Promise<string | null> {
+  const { data, error } = await 관리자클라이언트만들기()
+    .from("qz_attempts")
+    .select("contest_id")
+    .eq("id", 응시번호)
+    .eq("player_id", 사용자번호)
+    .maybeSingle();
+  if (error) 읽기실패("응시", error);
+  return typeof data?.contest_id === "string" ? data.contest_id : null;
+}
+
 /** 응시 화면. 내 응시가 없으면 null. */
 export async function 응시화면읽기(사용자번호: string, 대회번호: string): Promise<응시화면정보 | null> {
   const { data, error } = await 관리자클라이언트만들기().rpc("qz_attempt_view", {

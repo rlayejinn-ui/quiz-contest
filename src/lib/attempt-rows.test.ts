@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { 내답안으로, 순위행으로, 응시목록행으로, 응시화면으로 } from "./attempt-rows";
+import { 내답안으로, 순위행으로, 원래번호로, 응시목록행으로, 응시화면으로, 화면문항 } from "./attempt-rows";
 
 const 화면응답 = {
   attempt_id: "a1",
@@ -76,5 +76,26 @@ describe("순위행으로, 응시목록행으로", () => {
     expect(응시목록행으로({ ...행, status: "late" })!.상태).toBe("지각");
     expect(응시목록행으로({ ...행, status: "on_time" })!.상태).toBe("제출");
     expect(응시목록행으로({ ...행, status: "?" })).toBeNull();
+  });
+});
+
+describe("선택지 위치와 원래 번호", () => {
+  const 문항들 = 응시화면으로(화면응답)!.문항들; // 문항 q1, 화면 순서의 원래 번호는 3, 1, 4, 2
+
+  it("브라우저에 보내는 번호는 화면 위치 1~4다", () => {
+    const 화면 = 화면문항(문항들);
+    expect(화면[0].선택지.map((c) => c.번호)).toEqual([1, 2, 3, 4]);
+    expect(화면[0].선택지.map((c) => c.글)).toEqual(["선택 3", "선택 1", "선택 4", "선택 2"]);
+  });
+
+  it("낸 위치를 원래 번호로 되돌린다", () => {
+    expect(원래번호로([{ question_id: "q1", choice: 1 }], 문항들)).toEqual([{ question_id: "q1", choice: 3 }]);
+    expect(원래번호로([{ question_id: "q1", choice: 4 }], 문항들)).toEqual([{ question_id: "q1", choice: 2 }]);
+  });
+
+  it("범위 밖 값과 응시에 없는 문항은 null(원래 번호를 직접 넣는 길을 막는다)", () => {
+    for (const choice of [0, 5, -1, 1.5]) expect(원래번호로([{ question_id: "q1", choice }], 문항들)).toBeNull();
+    expect(원래번호로([{ question_id: "Q1", choice: 1 }], 문항들)).toBeNull();
+    expect(원래번호로([{ question_id: "q9", choice: 1 }], 문항들)).toBeNull();
   });
 });

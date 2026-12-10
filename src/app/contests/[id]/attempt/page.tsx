@@ -1,9 +1,11 @@
 // 응시 화면(DESIGN 9.3절). 내 응시가 있는 사람만 본다. 대회 단계와 시각으로 막지 않는다(공고 2.2절 5번).
-// 문항과 선택지는 `qz_attempt_view`가 섞인 순서로 주며 정답은 오지 않는다. 이 화면의 `result`는 하나다.
+// 문항과 선택지는 `qz_attempt_view`가 섞인 순서로 주며 정답은 오지 않는다. 브라우저에는 선택지의 화면 위치만 보낸다.
+// 이 화면의 `result`는 하나다.
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AttemptForm } from "@/components/attempt-form";
 import { ResultProvider, ResultText } from "@/components/result";
+import { 화면문항 } from "@/lib/attempt-rows";
 import { 응시화면읽기 } from "@/lib/attempts";
 import { 현재사용자 } from "@/lib/auth";
 import { 대회읽기 } from "@/lib/contests";
@@ -35,7 +37,7 @@ export default async function 응시화면({ params }: { params: Promise<{ id: s
         <AttemptForm
           contestId={번호}
           attemptId={응시.응시번호}
-          questions={응시.문항들}
+          questions={화면문항(응시.문항들)}
           remainingMs={응시.남은밀리초}
           leaveCount={응시.이탈횟수}
           submitted={응시.제출 !== null}

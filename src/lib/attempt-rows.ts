@@ -1,6 +1,8 @@
 // 응시 DB 함수의 결과를 화면이 쓰는 모양으로 바꾼다(DESIGN 5.4절). 서버 전용 모듈(attempts.ts)이 쓰고, 시험하려고 따로 뒀다.
 // DB 응답을 그대로 믿지 않고 모양을 확인한다. 정해진 값만 옮기므로 다른 열이 섞여 와도 화면으로 넘어가지 않는다.
 
+import type { 답 } from "./attempt-screen";
+
 export type 응시문항 = { 번호: string; 본문: string; 선택지: { 번호: number; 글: string }[] };
 
 export type 응시화면정보 = {
@@ -33,6 +35,20 @@ function 문항으로(값: unknown): 응시문항 | null {
   );
   if (선택지.length !== 4) return null;
   return { 번호: 값.question_id, 본문: 값.body, 선택지 };
+}
+
+/** 브라우저에 보낼 문항. 선택지 번호를 화면 위치(1~4)로 바꿔 섞기 전 번호를 보내지 않는다(DESIGN 9.3절). */
+export function 화면문항(문항들: 응시문항[]): 응시문항[] {
+  return 문항들.map((문항) => ({ ...문항, 선택지: 문항.선택지.map((선택지, 칸) => ({ 번호: 칸 + 1, 글: 선택지.글 })) }));
+}
+
+/** 낸 화면 위치를 원래 번호로 되돌린다. 응시에 없는 문항이나 1~4가 아닌 값이 있으면 null. */
+export function 원래번호로(답들: 답[], 문항들: 응시문항[]): 답[] | null {
+  const 되돌린것 = 답들.map((답) => {
+    const 선택지 = 문항들.find((문항) => 문항.번호 === 답.question_id)?.선택지[답.choice - 1];
+    return 선택지 ? { question_id: 답.question_id, choice: 선택지.번호 } : null;
+  });
+  return 되돌린것.some((답) => 답 === null) ? null : (되돌린것 as 답[]);
 }
 
 /** `qz_attempt_view`의 결과. 응시가 없으면 null. 남은 시간은 서버가 준 두 시각의 차이라 브라우저 시계와 무관하다. */

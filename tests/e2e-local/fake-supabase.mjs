@@ -195,6 +195,10 @@ createServer(async (요청, 응답) => {
   }
 
   if (경로 === "/rest/v1/qz_attempts" && 요청.method === "GET") {
+    if (조건("id")) {
+      const 찾음 = 응시들.get(조건("id"));
+      return 보내기(응답, 200, 찾음 && 찾음.player_id === 조건("player_id") ? [{ contest_id: 찾음.contest_id }] : []);
+    }
     const 응시 = 내응시(조건("player_id"), 조건("contest_id"));
     return 보내기(응답, 200, 응시 ? [{ submitted_at: 응시.submitted_at }] : []);
   }
