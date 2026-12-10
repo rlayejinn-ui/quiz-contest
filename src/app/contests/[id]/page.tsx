@@ -1,4 +1,5 @@
-// 대회 화면(DESIGN 9.2절). 머리(제목, 단계, 시각)는 누구나, 자료와 문항(정답 포함)은 그 대회의 출제자만 본다.
+// 대회 화면(DESIGN 9.2절). 머리(제목, 단계, 시각)는 외부인을 포함해 누구나(공고 2.1절), 자료와 문항(정답 포함)과
+// 응시 목록은 그 대회의 출제자만 본다.
 // 이 화면의 `result`는 ResultText 하나뿐이다. 출제자 영역의 모든 폼이 같은 `result`를 갱신한다.
 // AI 초안은 모델 응답이 느릴 수 있어 서버 액션이 길게 걸린다. 허용 시간을 늘려 둔다(DESIGN 10.1절).
 import Link from "next/link";
@@ -18,15 +19,14 @@ export const maxDuration = 60;
 export default async function 대회화면({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const 사용자 = await 현재사용자();
-  if (!사용자) redirect("/login");
-  if (!사용자.프로필) redirect("/profile/setup");
+  if (사용자 && !사용자.프로필) redirect("/profile/setup");
 
   // 형식이 틀린 번호는 DB에 묻지 않고 「없음」으로 처리한다.
   const 번호 = 식별자로읽기(id);
   const 대회 = 번호 ? await 대회읽기(번호) : null;
   if (!번호 || !대회) notFound();
 
-  const 출제자자료 = 사용자.프로필.역할 === "setter" ? await 출제자자료읽기(사용자.번호, 번호) : null;
+  const 출제자자료 = 사용자?.프로필?.역할 === "setter" ? await 출제자자료읽기(사용자.번호, 번호) : null;
   const 시작됨 = 대회.단계 !== "upcoming";
 
   return (
@@ -87,13 +87,11 @@ export default async function 대회화면({ params }: { params: Promise<{ id: s
                 </article>
               ))
             )}
+
+            <h3>응시 목록</h3>
+            <p>아직 응시가 없습니다.</p>
           </section>
         ) : null}
-
-        <section>
-          <h2>응시 목록</h2>
-          <p>아직 응시가 없습니다.</p>
-        </section>
       </ResultProvider>
     </main>
   );

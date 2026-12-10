@@ -32,4 +32,6 @@ test("FR-43: 외부인이 첫 화면의 대회 목록에서 대회 화면으로 
     await expect(page.getByTestId(이름)).toHaveCount(0);
   }
   await expect(page.getByTestId(표지.결과)).toHaveCount(1);
+  // 응시 목록은 출제자 영역이다(DESIGN 9.2절).
+  await expect(page.getByText("응시 목록")).toHaveCount(0);
 });
