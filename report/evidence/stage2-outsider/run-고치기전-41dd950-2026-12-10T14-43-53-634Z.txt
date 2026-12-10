@@ -1,0 +1,11 @@
+실행 시각: 2026-12-10T14:43:53.634Z
+이름표: 고치기전
+git log -1 --oneline: 41dd950 test: 배포 앱의 외부인 접근 확인 스크립트
+git status --short:
+(변경 없음)
+명령: node tests/checks/outsider-deploy.mjs 확인
+----- 출력 원문 시작 -----
+{"요청":"GET / (쿠키 없음)","상태":200,"이동":"(없음)","contest_link_수":0,"시험대회_제목_있음":false,"로그인칸_있음":true,"build_sha":"54f2e53"}
+{"요청":"GET /contests/0a1fb763-e213-4336-a86a-0932324956c2 (쿠키 없음)","상태":307,"이동":"/login","contest_link_수":0,"시험대회_제목_있음":false,"로그인칸_있음":false,"build_sha":"(없음)"}
+----- 출력 원문 끝 -----
+종료 코드: 0
