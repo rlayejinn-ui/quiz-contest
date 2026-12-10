@@ -1,0 +1,17 @@
+실행 시각: 2026-12-10T18:29:38.637Z
+이름표: 고친뒤
+git log -1 --oneline: 829049e fix: 새로 고침이 화면 이탈로 세지던 것을 고침
+git status --short:
+?? report/evidence/screens/
+명령: npx playwright test reload-leave
+----- 출력 원문 시작 -----
+
+Running 1 test using 1 worker
+
+새로 고침 5번 동안의 신호: ["pagehide","hidden","pagehide","hidden","pagehide","hidden","pagehide","hidden","pagehide","hidden"]
+새로 고침 5번 동안 보내려 한 기록: 0
+  ok 1 tests\e2e-local\reload-leave.spec.ts:25:1 › 새로 고침해도 이탈 기록을 보내지 않는다 (9.1s)
+
+  1 passed (14.0s)
+----- 출력 원문 끝 -----
+종료 코드: 0
