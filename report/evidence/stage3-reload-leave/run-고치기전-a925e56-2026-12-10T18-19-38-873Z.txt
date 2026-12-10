@@ -1,0 +1,37 @@
+실행 시각: 2026-12-10T18:19:38.873Z
+이름표: 고치기전
+git log -1 --oneline: a925e56 작업 중: 새로 고침이 화면 이탈로 세지는지 재현 시험 (확인 전)
+git status --short:
+?? report/evidence/screens/
+명령: npx playwright test reload-leave
+----- 출력 원문 시작 -----
+
+Running 1 test using 1 worker
+
+새로 고침 5번 동안의 신호: ["pagehide","hidden","pagehide","hidden","pagehide","hidden","pagehide","hidden","pagehide","hidden"]
+새로 고침 5번 동안 보내려 한 기록: 5
+  x  1 tests\e2e-local\reload-leave.spec.ts:25:1 › 새로 고침해도 이탈 기록을 보내지 않는다 (8.4s)
+
+
+  1) tests\e2e-local\reload-leave.spec.ts:25:1 › 새로 고침해도 이탈 기록을 보내지 않는다 ────────────────────────────
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 5
+    Received array:  ["[\"face15b7-2271-4a30-927b-4997241fd91b\"]", "[\"face15b7-2271-4a30-927b-4997241fd91b\"]", "[\"face15b7-2271-4a30-927b-4997241fd91b\"]", "[\"face15b7-2271-4a30-927b-4997241fd91b\"]", "[\"face15b7-2271-4a30-927b-4997241fd91b\"]"]
+
+      61 |   console.log("새로 고침 5번 동안의 신호:", JSON.stringify(await 읽기(page, 신호칸)));
+      62 |   console.log("새로 고침 5번 동안 보내려 한 기록:", (await 읽기(page, 칸)).length);
+    > 63 |   expect(await 읽기(page, 칸)).toHaveLength(0);
+         |                             ^
+      64 | });
+      65 |
+        at C:\Users\User\Desktop\quiz-contest\tests\e2e-local\reload-leave.spec.ts:63:29
+
+    Error Context: test-results\reload-leave-새로-고침해도-이탈-기록을-보내지-않는다\error-context.md
+
+  1 failed
+    tests\e2e-local\reload-leave.spec.ts:25:1 › 새로 고침해도 이탈 기록을 보내지 않는다 ─────────────────────────────
+----- 출력 원문 끝 -----
+종료 코드: 1
