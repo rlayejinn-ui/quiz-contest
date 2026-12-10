@@ -274,7 +274,7 @@ git grep -nE "sb_secret_[A-Za-z0-9_-]{10,}|sk-or-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-
 작업 순서(2026-12-11 정함. 함수의 모양은 DESIGN 5.4절. 세션 안에서 직접 구현):
 
 1. 마이그레이션 `db/migrations/0006_attempts.sql`과 로컬 PGlite 시험(`tests/db-local/migration-0006.mjs`), 확인 SQL `db/checks/0006_attempts_check.sql`.
-2. 순수 함수: `src/lib/attempt-rows.ts`(DB 결과 읽기), `src/lib/timer.ts`(남은 시간), `src/lib/leave.ts`(이탈 한 번 세기). 각각 `*.test.ts`.
+2. 순수 함수: `src/lib/attempt-rows.ts`(DB 결과 읽기), `src/lib/attempt-screen.ts`(남은 시간, 이탈 한 번 세기, 답안 모으기). 각각 `*.test.ts`. 제출 결과 문구는 `src/lib/result.ts`에 둔다.
 3. 서버: `src/lib/attempts.ts`(조회), `src/app/contests/attempt-actions.ts`(응시 시작, 제출, 이탈 기록).
 4. 화면: `src/app/contests/[id]/attempt/page.tsx`, 대회 화면의 응시 영역·내 답안·순위표·응시 목록.
 5. 로컬 화면 시험(`tests/e2e-local/attempt.spec.ts`).

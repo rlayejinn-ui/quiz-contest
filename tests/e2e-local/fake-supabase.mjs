@@ -2,6 +2,8 @@
 // 실제 키, 계정, 데이터를 쓰지 않는다. DB 규칙(트리거, 권한)은 흉내 내지 않는다.
 // 대회 함수는 화면 시험에 필요한 만큼만 흉내 낸다. 규칙 판정(길이, 소유, 승인 조건)의 시험은 S(tests/db)가 한다.
 // 승인은 「근거의 출처가 비었으면 거부」 하나만 흉내 내, 거부 문구가 화면에 보이는지 확인할 수 있게 한다.
+// 응시 함수도 화면 시험에 필요한 만큼만 흉내 낸다. 지각, 한 번 응시, 공개 시각의 판정 시험은 PGlite와 tests/db가 한다.
+// /test/ 주소는 실제 Supabase에 없다. 시험이 진행 중인 대회를 만들고 시각을 당기는 데만 쓴다.
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 
@@ -20,6 +22,49 @@ const 인증코드 = new Map(); // code → 사용자 번호
 
 const 대회들 = new Map(); // 번호 → {id, setter_id, title, starts_at, ends_at, source}
 const 문항들 = new Map(); // 번호 → qz_questions의 행
+const 응시들 = new Map(); // 번호 → {id, contest_id, player_id, started_at, submitted_at, score, leave_count, answers}
+
+const 분 = 60_000;
+const 섞은순서 = [3, 1, 4, 2]; // 실제 함수는 무작위로 섞는다. 시험은 정해진 순서를 쓴다.
+const 대회문항 = (대회번호) => [...문항들.values()].filter((q) => q.contest_id === 대회번호 && q.approved);
+const 내응시 = (사용자번호, 대회번호) =>
+  [...응시들.values()].find((a) => a.player_id === 사용자번호 && a.contest_id === 대회번호);
+const 지각인가 = (응시) => Date.parse(응시.submitted_at) - Date.parse(응시.started_at) > 5 * 분;
+const 공개됐나 = (대회) => Date.now() >= Date.parse(대회.ends_at) + 5 * 분;
+function 단계(대회) {
+  if (Date.now() < Date.parse(대회.starts_at)) return "upcoming";
+  if (Date.now() < Date.parse(대회.ends_at)) return "running";
+  return 공개됐나(대회) ? "revealed" : "ended";
+}
+
+/** 진행 중인 대회 하나와 승인한 문항 5개를 만든다. 정답은 모두 원래 번호 2번이다. */
+function 씨앗(제목) {
+  const 출제자 = 이메일계정들.find((계정) => 계정.역할 === "setter");
+  const id = randomUUID();
+  대회들.set(id, {
+    id,
+    setter_id: 출제자.번호,
+    title: 제목,
+    starts_at: new Date(Date.now() - 10 * 분).toISOString(),
+    ends_at: new Date(Date.now() + 60 * 분).toISOString(),
+    source: "",
+  });
+  for (let 순서 = 1; 순서 <= 5; 순서 += 1) {
+    const 문항번호 = randomUUID();
+    문항들.set(문항번호, {
+      id: 문항번호,
+      contest_id: id,
+      body: `${제목} 문항 ${순서}`,
+      choices: [1, 2, 3, 4].map((번호) => (번호 === 2 ? `맞는 보기 ${순서}` : `틀린 보기 ${순서}-${번호}`)),
+      correct_choice: 2,
+      approved: true,
+      criterion: "가상의 판단 기준",
+      evidence: "가상의 근거",
+      evidence_source: "가상 교과서",
+    });
+  }
+  return id;
+}
 
 const base64url = (값) => Buffer.from(typeof 값 === "string" ? 값 : JSON.stringify(값)).toString("base64url");
 
@@ -130,6 +175,136 @@ createServer(async (요청, 응답) => {
   const 조건 = (이름) => (주소.searchParams.get(이름) ?? "").replace(/^eq\./, "");
   const 막힘 = (사유) => 보내기(응답, 400, { code: "P0001", message: `qz:막힘:${사유}` });
 
+  if (경로 === "/test/seed") {
+    const { title } = await 본문읽기(요청);
+    return 보내기(응답, 200, { contest_id: 씨앗(title) });
+  }
+  // 대회의 모든 시각과 응시 시작 시각을 그만큼 과거로 당긴다(시간이 흐른 것처럼).
+  if (경로 === "/test/pass") {
+    const { contest_id, minutes, attempts_only } = await 본문읽기(요청);
+    const 당기기 = (글) => new Date(Date.parse(글) - minutes * 분).toISOString();
+    for (const 응시 of 응시들.values()) {
+      if (응시.contest_id === contest_id) 응시.started_at = 당기기(응시.started_at);
+    }
+    const 대회 = 대회들.get(contest_id);
+    if (!attempts_only) {
+      대회.starts_at = 당기기(대회.starts_at);
+      대회.ends_at = 당기기(대회.ends_at);
+    }
+    return 보내기(응답, 200, { stage: 단계(대회) });
+  }
+
+  if (경로 === "/rest/v1/qz_attempts" && 요청.method === "GET") {
+    const 응시 = 내응시(조건("player_id"), 조건("contest_id"));
+    return 보내기(응답, 200, 응시 ? [{ submitted_at: 응시.submitted_at }] : []);
+  }
+  if (경로 === "/rest/v1/rpc/qz_start_attempt") {
+    const { p_player, p_contest } = await 본문읽기(요청);
+    const 있던것 = 내응시(p_player, p_contest);
+    if (있던것) return 보내기(응답, 200, { attempt_id: 있던것.id, resumed: true });
+    if (단계(대회들.get(p_contest)) !== "running") return 막힘("대회가 끝나 응시를 시작할 수 없습니다");
+    const id = randomUUID();
+    응시들.set(id, {
+      id,
+      contest_id: p_contest,
+      player_id: p_player,
+      started_at: new Date().toISOString(),
+      submitted_at: null,
+      score: null,
+      leave_count: 0,
+      answers: new Map(),
+    });
+    return 보내기(응답, 200, { attempt_id: id, resumed: false });
+  }
+  if (경로 === "/rest/v1/rpc/qz_attempt_view") {
+    const { p_player, p_contest } = await 본문읽기(요청);
+    const 응시 = 내응시(p_player, p_contest);
+    if (!응시) return 보내기(응답, 200, null);
+    return 보내기(응답, 200, {
+      attempt_id: 응시.id,
+      started_at: 응시.started_at,
+      deadline: new Date(Date.parse(응시.started_at) + 5 * 분).toISOString(),
+      server_now: new Date().toISOString(),
+      submitted_at: 응시.submitted_at,
+      score: 응시.score,
+      late: 응시.submitted_at ? 지각인가(응시) : null,
+      leave_count: 응시.leave_count,
+      questions: 응시.submitted_at
+        ? []
+        : 대회문항(p_contest).map((q) => ({
+            question_id: q.id,
+            body: q.body,
+            choices: 섞은순서.map((no) => ({ no, text: q.choices[no - 1] })),
+          })),
+    });
+  }
+  if (경로 === "/rest/v1/rpc/qz_submit_attempt") {
+    const { p_player, p_attempt, p_answers } = await 본문읽기(요청);
+    const 응시 = 응시들.get(p_attempt);
+    if (!응시 || 응시.player_id !== p_player) return 막힘("내 응시가 아닙니다");
+    if (응시.submitted_at) return 막힘("이미 냈음");
+    for (const { question_id, choice } of p_answers) 응시.answers.set(question_id, choice);
+    응시.submitted_at = new Date().toISOString();
+    const 맞은수 = 대회문항(응시.contest_id).filter((q) => 응시.answers.get(q.id) === q.correct_choice).length;
+    응시.score = 지각인가(응시) ? 0 : 맞은수;
+    return 보내기(응답, 200, { late: 지각인가(응시), score: 응시.score });
+  }
+  if (경로 === "/rest/v1/rpc/qz_record_leave") {
+    const { p_player, p_attempt } = await 본문읽기(요청);
+    const 응시 = 응시들.get(p_attempt);
+    if (!응시 || 응시.player_id !== p_player || 응시.submitted_at) return 막힘("화면 이탈을 기록할 수 없습니다");
+    응시.leave_count += 1;
+    return 보내기(응답, 200, 응시.leave_count);
+  }
+  if (경로 === "/rest/v1/rpc/qz_my_answers") {
+    const { p_player, p_contest } = await 본문읽기(요청);
+    const 응시 = 내응시(p_player, p_contest);
+    if (!응시?.submitted_at) return 보내기(응답, 200, null);
+    const 공개 = 공개됐나(대회들.get(p_contest));
+    return 보내기(응답, 200, {
+      score: 응시.score,
+      late: 지각인가(응시),
+      revealed: 공개,
+      rows: 대회문항(p_contest).map((q, 칸) => ({
+        no: 칸 + 1,
+        body: 공개 ? q.body : null,
+        choice_text: 응시.answers.has(q.id) ? q.choices[응시.answers.get(q.id) - 1] : null,
+        correct_text: 공개 ? q.choices[q.correct_choice - 1] : null,
+      })),
+    });
+  }
+  if (경로 === "/rest/v1/rpc/qz_leaderboard") {
+    const { p_contest } = await 본문읽기(요청);
+    const 걸린 = (a) => Math.floor((Date.parse(a.submitted_at) - Date.parse(a.started_at)) / 1000);
+    const 행들 = [...응시들.values()]
+      .filter((a) => a.contest_id === p_contest && a.submitted_at && !지각인가(a))
+      .sort((a, b) => b.score - a.score || 걸린(a) - 걸린(b))
+      .map((a, 칸) => ({
+        rank: 칸 + 1,
+        display_name: 프로필들.get(a.player_id).display_name,
+        score: a.score,
+        elapsed: 걸린(a),
+      }));
+    return 보내기(응답, 200, 행들);
+  }
+  if (경로 === "/rest/v1/rpc/qz_setter_attempts") {
+    const { p_setter, p_contest } = await 본문읽기(요청);
+    if (대회들.get(p_contest).setter_id !== p_setter) return 막힘("자기 대회만 볼 수 있습니다");
+    return 보내기(
+      응답,
+      200,
+      [...응시들.values()]
+        .filter((a) => a.contest_id === p_contest)
+        .map((a) => ({
+          display_name: 프로필들.get(a.player_id).display_name,
+          started_at: a.started_at,
+          submitted_at: a.submitted_at,
+          status: !a.submitted_at ? "in_progress" : 지각인가(a) ? "late" : "on_time",
+          leave_count: a.leave_count,
+        })),
+    );
+  }
+
   if (경로 === "/rest/v1/rpc/qz_contests_public") {
     const { p_contest } = await 본문읽기(요청);
     const 행들 = [...대회들.values()]
@@ -141,7 +316,7 @@ createServer(async (요청, 응답) => {
         ends_at: 대회.ends_at,
         setter_name: 프로필들.get(대회.setter_id).display_name,
         approved_count: [...문항들.values()].filter((q) => q.contest_id === 대회.id && q.approved).length,
-        stage: Date.parse(대회.starts_at) > Date.now() ? "upcoming" : "running",
+        stage: 단계(대회),
       }));
     return 보내기(응답, 200, 행들);
   }
