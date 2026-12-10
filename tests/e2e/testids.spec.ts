@@ -54,7 +54,7 @@ test("T-01 첫 화면, 로그아웃", async ({ page }) => {
   await 표지확인(page, [...로그인칸, "build-sha", "submitter"], ["logout", "contest-new"]);
 });
 
-test.fixme("T-01 contest-link (대회가 생기는 단계 2에서 켬)", () => {});
+// T-01의 contest-link는 대회가 있어야 해서 c2-list.spec.ts에서 확인한다.
 
 test("T-02 /login, 로그아웃", async ({ page }) => {
   await page.goto("/login");
@@ -80,7 +80,6 @@ test("T-03 첫 화면, 출제자 로그인", { tag: "@계정" }, async ({ page }
 
   await page.goto("/");
   await expect(page.locator("header")).toContainText("(출제자)");
-  await 표지확인(page, ["logout", "build-sha", "submitter"], ["login-email", "login-password", "login-submit"]);
+  // contest-link는 열린 대회가 하나 이상 있어야 한다.
+  await 표지확인(page, ["logout", "build-sha", "submitter", "contest-new", "contest-link"], ["login-email", "login-password", "login-submit"]);
 });
-
-test.fixme("T-03 contest-link, contest-new (단계 2에서 켬)", () => {});
