@@ -8,8 +8,9 @@ type 결과맥락값 = { 문구: string; 정하기: (문구: string) => void };
 
 const 결과맥락 = createContext<결과맥락값 | null>(null);
 
-export function ResultProvider({ children }: { children: ReactNode }) {
-  const [문구, 정하기] = useState("");
+/** `처음`은 화면을 열 때부터 보일 문구다(이미 낸 응시의 제출 결과). */
+export function ResultProvider({ children, 처음 = "" }: { children: ReactNode; 처음?: string }) {
+  const [문구, 정하기] = useState(처음);
   return <결과맥락.Provider value={{ 문구, 정하기 }}>{children}</결과맥락.Provider>;
 }
 

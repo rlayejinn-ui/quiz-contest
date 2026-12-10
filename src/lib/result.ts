@@ -9,6 +9,11 @@ export function 실패(사유: string): string {
   return `실패: ${사유}`;
 }
 
+/** 제출 결과(DESIGN 13장). 지각 여부와 점수는 DB가 정한 값이다. */
+export function 제출결과문구({ 점수, 지각 }: { 점수: number; 지각: boolean }): string {
+  return 지각 ? "지각: 제한 시간이 지나 0점으로 기록했습니다" : `제출: 점수 ${점수}점`;
+}
+
 const 예상못한오류 = "잠시 뒤 다시 시도하세요";
 const 데이터베이스막힘접두 = "qz:막힘:";
 
