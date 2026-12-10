@@ -1,0 +1,11 @@
+실행 시각: 2026-12-10T15:05:14.022Z
+이름표: 고친뒤
+git log -1 --oneline: 922d8cc docs: 2단계 증거 화면 캡처 3장(0003 적용, 확인 SQL 결과, 외부인 오류 배포 화면)
+git status --short:
+?? report/evidence/screens/
+명령: node tests/checks/outsider-deploy.mjs 확인
+----- 출력 원문 시작 -----
+{"요청":"GET / (쿠키 없음)","상태":200,"이동":"(없음)","contest_link_수":1,"시험대회_제목_있음":true,"로그인칸_있음":true,"build_sha":"922d8cc"}
+{"요청":"GET /contests/0a1fb763-e213-4336-a86a-0932324956c2 (쿠키 없음)","상태":200,"이동":"(없음)","contest_link_수":0,"시험대회_제목_있음":true,"로그인칸_있음":false,"build_sha":"922d8cc"}
+----- 출력 원문 끝 -----
+종료 코드: 0
