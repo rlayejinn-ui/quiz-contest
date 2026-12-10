@@ -1,0 +1,9 @@
+클로드가 Supabase MCP(읽기 전용)로 조회한 결과 요약. 2026-12-10, 0003 적용 뒤, 확인 SQL 실행 전.
+조회: pg_class(RLS, FORCE, 정책 수, 테이블 권한), pg_proc(함수 실행 권한), qz_profiles의 표시 이름과 역할, qz_contests 행 수.
+
+테이블: qz_contest_sources, qz_contests, qz_profiles, qz_questions
+  모두 rls=true, force=true, 정책=0, anon select=false, authenticated select=false, service_role insert=false
+service_role이 실행할 수 있는 qz_ 함수 11개: qz_approval_violations, qz_contests_public, qz_create_contest, qz_create_profile,
+  qz_delete_contest, qz_delete_question, qz_normalize, qz_save_question, qz_save_source, qz_set_approval, qz_update_contest
+anon, authenticated가 실행할 수 있는 qz_ 함수: 없음
+qz_contests 행 수: 0
