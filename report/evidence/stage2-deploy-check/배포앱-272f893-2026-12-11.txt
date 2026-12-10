@@ -1,0 +1,19 @@
+배포 앱 https://quiz-contest-two.vercel.app (build-sha 272f893), 2026-12-11.
+사용자가 브라우저 창에서 출제자1로 로그인한 뒤 클로드가 조작했다. 아래는 화면에서 읽은 값을 클로드가 옮긴 것이다.
+
+1. 대회 개최: 시각 칸에 2026-12-20T09:00:00+09:00 ~ 2026-12-20T09:30:00+09:00 → 대회 화면 「2026-12-20 09:00 ~ 2026-12-20 09:30」, 단계 「시작 전」.
+2. 자료 저장 → result 「자료를 저장했습니다」.
+3. 손으로 초안 4개 저장 → result 「초안으로 저장했습니다」, 카드 4개, 카드마다 자기 본문과 question-approve 1개.
+4. 승인
+   문항 2(본문에 「가장」, 판단 기준 없음) → 「막힘: 문항 2번: 최상급 표현이 있어 판단 기준이 필요합니다」
+   문항 3(근거 문장이 자료에 없음) → 「막힘: 문항 3번: 근거 문장이 자료에 없습니다」
+   문항 4(「세 개」와 「세  개」) → 「막힘: 문항 4번: 선택지 4개가 서로 달라야 합니다」
+   문항 1(정상) → 「승인했습니다」, 「승인된 문항: 1개」, 문항 1만 question-unapprove, 화면의 result 1개
+   (근거의 출처가 빈 초안의 「막힘」은 0678cbc에서 확인: report/evidence/stage2-ai-edit/02-approve-blocked.png)
+5. 공고 2.6.11항 점검 코드와 같은 검사
+   대회 화면(출제자, 시작 전): ① 18개 logout, question-body, question-choice-1~4, question-correct, question-save, source-text, source-save, ai-draft,
+     question-criterion, question-evidence, question-evidence-source, question-approve, result, build-sha, submitter
+     ② 1개 question-unapprove(TEST-PLAN 9절의 허용 예외)
+   /contests/new: logout, contest-title, contest-starts, contest-ends, contest-save, result, build-sha, submitter
+   첫 화면(출제자 로그인): logout, contest-new, contest-link(2개), build-sha, submitter
+6. 정리: 시험 대회 「[시험] 채점 순서」, 「[시험] AI 확인」을 qz_delete_contest로 지움. 남은 [시험] 대회 0개.
