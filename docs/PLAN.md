@@ -296,7 +296,7 @@ git grep -nE "sb_secret_[A-Za-z0-9_-]{10,}|sk-or-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-
 - Playwright MCP를 이 프로젝트의 local 범위에 등록했다(2026-12-11, 사용자 실행. `--browser msedge`, 설정은 저장소 밖 `~/.claude.json`). 클로드가 `claude mcp get`으로 Connected를 확인했다. 등록 전에 시작한 세션에는 도구가 보이지 않는다. 다음: 앱을 다시 연 뒤, 「[시험] 배포 확인」 대회(23:00까지)를 응시자3으로 응시해 이탈 시험과 대화 화면 캡처(보고서 3.3절 4번)를 함께 한다.
 - Playwright MCP로 배포 앱을 시험하다(2026-12-11, `be0f818`, 응시자3) 새로 고침이 화면 이탈로 세지는 것을 찾았다. 고치기 전 증거를 남기고 `829049e`에서 고쳤다(`report/evidence/INDEX.md` 사례 8, 로컬 확인만). 평소 브라우저에서 창 옮기기 1, 새 탭 열었다 닫기 2는 「사용자 확인」(클로드는 그 화면을 보지 않음). 푸시 뒤 배포 앱 `bb501f2`에서 새로 고침 5번에 23 → 23, 만든 `blur` 신호에 24를 확인했다. 평소 브라우저에서 실제 창 옮기기는 1 늘고 새로 고침은 그대로(「사용자 확인」, 클로드는 그 화면을 보지 않음). 남은 일: 응시자3의 응시는 제출하지 않고 두었다가, 정답 공개(2026-12-11 23:05) 뒤에 이어 풀기·지각 제출·`correct-choice`를 확인한다.
 
-- 배포 앱 점검(2026-12-11 07시대, `bfeee88`). 대회 「[시험] 순위·중복 응시」(`tests/live/rank-and-double-start.mjs`, secret 키로 만듦)에서 동시 시작 10번에 응시 1개, 동점 1, 1, 3, 조작 요청 거부를 확인. 표지 점검은 외부인(`tests/live/anon-testids.mjs`)과 응시자3(Playwright MCP). 거부 시험 `tests/db/attempts.test.ts` 12개 통과. 원문은 `report/evidence/stage3-deploy-check/`. 검토 에이전트가 선택지 값 결함을 찾아 `1669d02`에서 고침(사례 9, 푸시 전).
+- 배포 앱 점검(2026-12-11 07시대, `bfeee88`). 대회 「[시험] 순위·중복 응시」(`tests/live/rank-and-double-start.mjs`, secret 키로 만듦)에서 동시 시작 10번에 응시 1개, 동점 1, 1, 3, 조작 요청 거부를 확인. 표지 점검은 외부인(`tests/live/anon-testids.mjs`)과 응시자3(Playwright MCP). 거부 시험 `tests/db/attempts.test.ts` 12개 통과. 원문은 `report/evidence/stage3-deploy-check/`. 검토 에이전트가 선택지 값 결함을 찾아 `1669d02`에서 고침(사례 9). 사용자 승인 뒤 `c50bd7a`까지 푸시했고 배포 앱에서 선택지 값 1~4와 범위 밖 값 거절을 확인. 정상 제출의 저장 값은 공개 뒤 확인에서 대조한다.
 
 확인:
 - [x] 응시자가 응시를 시작하고 제출하면 `result`가 「제출」로 시작하고 `my-score`가 보인다. → 배포 앱에서 확인(2026-12-11, 응시자1).
