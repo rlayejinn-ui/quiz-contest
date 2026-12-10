@@ -169,7 +169,7 @@ erDiagram
 - 지각 여부는 열로 저장하지 않고 `submitted_at - started_at > 제한 시간`으로 계산한다. 한 곳에서만 정의하므로 어긋날 수 없다.
 - 상수 함수: `qz_time_limit()`은 `interval '5 minutes'`를 돌려준다. 제한 시간과 정답 공개 지연(종료 시각에 더하는 값)이 같은 값이므로 하나로 둔다.
 - 대회 단계(2026-12-09 정함, 모두 DB의 `now()`로 계산하는 `qz_contest_stage(starts_at, ends_at)` 함수가 돌려준다): `now() < starts_at`이면 `upcoming`, `now() <= ends_at`이면 `running`(시작 시각과 종료 시각 정각은 진행 중), `now() < ends_at + qz_time_limit()`이면 `ended`, 그 뒤는 `revealed`(정답 공개 시각 = `ends_at + qz_time_limit()` 정각부터 공개). 5.5절의 응시 가능 조건 `starts_at <= now() <= ends_at`과 같은 경계다.
-- 정규화 SQL 함수 `qz_normalize(text)`(2026-12-09 정함): TypeScript의 `trim().replace(/\s+/g, " ")`와 같은 결과를 내도록 공백류를 자바스크립트 `\s`와 같은 집합(`\t\n\v\f\r`, 공백, `U+00A0`, `U+1680`, `U+2000`~`U+200A`, `U+2028`, `U+2029`, `U+202F`, `U+205F`, `U+3000`, `U+FEFF`)으로 직접 적어 연속하는 것을 공백 하나로 접고 양끝의 공백을 자른다(Postgres의 `\s`와 `btrim`은 이 집합과 다를 수 있어 쓰지 않는다). 같은 입력의 두 결과가 같은지 시험한다(TEST-PLAN V·S).
+- 정규화 SQL 함수 `qz_normalize(text)`(2026-12-09 정함): TypeScript의 `trim().replace(/\s+/g, " ")`와 같은 결과를 내도록 공백류를 자바스크립트 `\s`와 같은 집합(`\t\n\v\f\r`, 공백, `U+00A0`, `U+1680`, `U+2000`~`U+200A`, `U+2028`, `U+2029`, `U+202F`, `U+205F`, `U+3000`, `U+FEFF`)으로 이스케이프(`\uXXXX`)를 써서 적고(보이지 않는 글자를 그대로 적으면 SQL Editor에 붙여 넣을 때 바뀔 수 있다. 0005) 연속하는 것을 공백 하나로 접고 양끝의 공백을 자른다(Postgres의 `\s`와 `btrim`은 이 집합과 다를 수 있어 쓰지 않는다). 같은 입력의 두 결과가 같은지 시험한다(TEST-PLAN V·S).
 - 보조 함수의 실행 권한: `qz_time_limit`, `qz_contest_stage`, `qz_normalize`, `qz_approval_violations`는 다른 함수가 부르는 도우미이며 `qz_normalize`와 `qz_approval_violations`만 시험을 위해 `service_role`에 실행 권한을 준다(서버 코드는 이 둘을 부르지 않는다). 직접 부를 수 있으려면 그 안에서 부르는 `qz_trim`까지 권한이 닿아야 하므로 두 함수는 `security definer`로 둔다(`qz_normalize`는 0004에서 바꿈). 트리거 함수는 아무에게도 주지 않는다.
 
 ### 5.3 트리거
