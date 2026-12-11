@@ -1,0 +1,28 @@
+실행 시각: 2026-12-11T07:07:17.724Z
+이름표: 고치기전
+git log -1 --oneline: 2f80d96 docs: 사례 12(사용자가 하지 않은 말을 기록에 적음) 등록
+git status --short:
+?? report/evidence/screens/
+?? "report/\353\263\264\352\263\240\354\204\234 \352\273\215\353\215\260\352\270\260.docx"
+?? "report/\354\260\270\352\263\240/"
+명령: npm run test:e2e:login -- h15-login
+----- 출력 원문 시작 -----
+
+> quiz-contest@0.1.0 test:e2e:login
+> playwright test -c tests/e2e/playwright.config.ts --grep @계정 h15-login
+
+대상: https://quiz-contest-two.vercel.app (HTTP 200)
+build-sha=2f80d96, HEAD=2f80d96
+origin/main=2f80d96, 배포에 영향을 주는 파일은 로컬과 같음
+
+Running 1 test using 1 worker
+
+있는 이메일 + 틀린 비밀번호: 로그인 요청 응답 1개, 입력값이 있는 곳 {"주소":false,"응답본문":false,"화면글":false,"콘솔":false}
+있는 이메일 + 틀린 비밀번호: 문구 「실패: 이메일이나 비밀번호가 맞지 않습니다」
+없는 이메일: 로그인 요청 응답 1개, 입력값이 있는 곳 {"주소":false,"응답본문":false,"화면글":false,"콘솔":false}
+없는 이메일: 문구 「실패: 이메일이나 비밀번호가 맞지 않습니다」
+  ok 1 tests\e2e\h15-login.spec.ts:39:1 › H-15 틀린 비밀번호와 없는 이메일의 문구가 같고 입력값이 새지 않는다 @계정 (4.0s)
+
+  1 passed (5.3s)
+----- 출력 원문 끝 -----
+종료 코드: 0

@@ -1,0 +1,3 @@
+2026-12-11 16:0x(KST), 클로드가 Supabase MCP 읽기 전용 연결로 확인.
+H-15의 「있는 이메일」(.env.local의 TEST_PLAYER1_EMAIL)이 auth.users에 있는지 이메일의 md5를 비교해 조회했다.
+결과: 있는 계정 = true. 이메일과 md5 값은 저장소에 적지 않는다.
