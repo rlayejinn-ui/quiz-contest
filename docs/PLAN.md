@@ -342,7 +342,8 @@ git grep -nE "sb_secret_[A-Za-z0-9_-]{10,}|sk-or-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-
 - 대응표 `report/rule-audit.md`. 거부 시험 57개(DB)와 18개(로그인), 시작 뒤 변경 11건, 출제자 서버 액션 7종을 응시자·외부인으로 보낸 14건, 비밀 값·열린 리다이렉트 12개, 헤더, 저장소 기록, 접근 설정 조회가 모두 막힘 또는 이상 없음. 에이전트 지적은 `report/agent-findings.md`.
 - H-15는 2026-12-11 16:07에 사용자가 배포 `2f80d96`에서 실행해 통과(`report/evidence/stage4-h15/`).
 - 허용 리다이렉트 목록: 2026-12-11 사용자 캡처에서 배포 주소와 로컬 개발 주소 2개뿐이고 도메인 자리에 와일드카드가 없음(`report/evidence/stage4-redirect/`).
-- 남은 일: U7 거절 화면 캡처(**사용자 직접**), 그 뒤 단계 2·3 확인 다시 돌리기. 접근 설정 변경 시험은 2026-12-11에 마쳤다(`report/evidence/stage4-access/`).
+- U7 콘솔 거절 화면: 2026-12-11 16:28 사용자 실행, 98개 요청 모두 거절(`report/evidence/stage4-u7/`, 코드 `tests/live/console-reject.js`).
+- 남은 일: U7 앱 화면의 거절 캡처(**사용자 직접**), 그 뒤 단계 2·3 확인 다시 돌리기. 접근 설정 변경 시험은 2026-12-11에 마쳤다(`report/evidence/stage4-access/`).
 
 확인:
 - [ ] 위 요청이 모두 거절된다. 거절 화면과 명령 출력 원문이 `report/evidence/` 또는 `report/`에 있다.
