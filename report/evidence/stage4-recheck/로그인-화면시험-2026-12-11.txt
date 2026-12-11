@@ -1,0 +1,30 @@
+로그인 화면 시험 다시 실행: npm run test:e2e:login (H-15, T-03)
+2026-12-11 17:07 KST, 배포 build-sha 0240cf4. 「사용자 확인」: 사용자가 실행하고 출력을 대화에 붙여 주었다.
+클로드는 실행하는 화면을 보지 않았다. test-results/e2e/.last-run.json(17:07:38, status passed, failedTests 없음)은 클로드가 읽었다.
+H-15 첫 줄은 터미널이 진행 표시를 덮어써서 「(3.0s):false}」로 깨져 있다. 시험 코드(tests/e2e/h15-login.spec.ts)는
+두 경우 모두 주소·응답본문·화면글·콘솔이 false가 아니면 실패하므로, 통과는 네 곳 모두 false라는 뜻이다.
+
+----- 붙여 준 원문 -----
+PS C:\Users\User\Desktop\quiz-contest> npm run test:e2e:login
+
+> quiz-contest@0.1.0 test:e2e:login
+> playwright test -c tests/e2e/playwright.config.ts --grep @계정
+
+대상: https://quiz-contest-two.vercel.app (HTTP 200)
+build-sha=0240cf4, HEAD=0240cf4
+origin/main=0240cf4, 배포에 영향을 주는 파일은 로컬과 같음
+
+Running 2 tests using 1 worker
+
+     1 tests\e2e\h15-login.spec.ts:39:1 › H-15 틀린 비밀번호와 없는 이메일의 문구가 같고 입력값이 새지 않는다 @계정
+  ✓  1 …ts\e2e\h15-login.spec.ts:39:1 › H-15 틀린 비밀번호와 없는 이메일의 문구가 같고 입력값이 새지 않는다 @계정 (3.0s):false}
+있는 이메일 + 틀린 비밀번호: 문구 「실패: 이메일이나 비밀번호가 맞지 않습니다」
+없는 이메일: 로그인 요청 응답 1개, 입력값이 있는 곳 {"주소":false,"응답본문":false,"화면글":false,"콘솔":false}
+없는 이메일: 문구 「실패: 이메일이나 비밀번호가 맞지 않습니다」
+  ✓  2 tests\e2e\testids.spec.ts:64:1 › T-03 첫 화면, 출제자 로그인 @계정 (2.6s)
+① 이 화면에 있는 공고 표지 5개: logout, contest-new, contest-link, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+
+  2 passed (6.5s)
+----- 원문 끝 -----
