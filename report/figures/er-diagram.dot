@@ -1,0 +1,76 @@
+digraph ER {
+  graph [rankdir=TB, nodesep=0.35, ranksep=0.55, fontname="Noto Sans CJK KR", dpi=200, pad=0.3];
+  node  [shape=plain, fontname="Noto Sans CJK KR", fontsize=12];
+  edge  [fontname="Noto Sans CJK KR", fontsize=11, dir=both, color="#444444"];
+
+  auth_users [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#9aa5b1" COLSPAN="2"><B>auth.users</B></TD></TR>
+    <TR><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">uuid (PK)</TD></TR>
+  </TABLE>>];
+
+  qz_profiles [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#cfe3f5" COLSPAN="2"><B>qz_profiles</B></TD></TR>
+    <TR><TD ALIGN="LEFT">user_id</TD><TD ALIGN="LEFT">uuid (PK, FK)</TD></TR>
+    <TR><TD ALIGN="LEFT">display_name</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT">role</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">timestamptz</TD></TR>
+  </TABLE>>];
+
+  qz_contests [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#cfe3f5" COLSPAN="2"><B>qz_contests</B></TD></TR>
+    <TR><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">uuid (PK)</TD></TR>
+    <TR><TD ALIGN="LEFT">setter_id</TD><TD ALIGN="LEFT">uuid (FK)</TD></TR>
+    <TR><TD ALIGN="LEFT">title</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT">starts_at</TD><TD ALIGN="LEFT">timestamptz</TD></TR>
+    <TR><TD ALIGN="LEFT">ends_at</TD><TD ALIGN="LEFT">timestamptz</TD></TR>
+    <TR><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">timestamptz</TD></TR>
+  </TABLE>>];
+
+  qz_contest_sources [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#cfe3f5" COLSPAN="2"><B>qz_contest_sources</B></TD></TR>
+    <TR><TD ALIGN="LEFT">contest_id</TD><TD ALIGN="LEFT">uuid (PK, FK)</TD></TR>
+    <TR><TD ALIGN="LEFT">source_text</TD><TD ALIGN="LEFT">text</TD></TR>
+  </TABLE>>];
+
+  qz_questions [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#cfe3f5" COLSPAN="2"><B>qz_questions</B></TD></TR>
+    <TR><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">uuid (PK)</TD></TR>
+    <TR><TD ALIGN="LEFT">contest_id</TD><TD ALIGN="LEFT">uuid (FK)</TD></TR>
+    <TR><TD ALIGN="LEFT">body</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT">choices</TD><TD ALIGN="LEFT">text[]</TD></TR>
+    <TR><TD ALIGN="LEFT">correct_choice</TD><TD ALIGN="LEFT">smallint</TD></TR>
+    <TR><TD ALIGN="LEFT">approved</TD><TD ALIGN="LEFT">boolean</TD></TR>
+    <TR><TD ALIGN="LEFT">criterion</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT">evidence</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT">evidence_source</TD><TD ALIGN="LEFT">text</TD></TR>
+    <TR><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">timestamptz</TD></TR>
+  </TABLE>>];
+
+  qz_attempts [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#cfe3f5" COLSPAN="2"><B>qz_attempts</B></TD></TR>
+    <TR><TD ALIGN="LEFT">id</TD><TD ALIGN="LEFT">uuid (PK)</TD></TR>
+    <TR><TD ALIGN="LEFT">contest_id</TD><TD ALIGN="LEFT">uuid (FK)</TD></TR>
+    <TR><TD ALIGN="LEFT">player_id</TD><TD ALIGN="LEFT">uuid (FK)</TD></TR>
+    <TR><TD ALIGN="LEFT">started_at</TD><TD ALIGN="LEFT">timestamptz</TD></TR>
+    <TR><TD ALIGN="LEFT">submitted_at</TD><TD ALIGN="LEFT">timestamptz</TD></TR>
+    <TR><TD ALIGN="LEFT">score</TD><TD ALIGN="LEFT">smallint</TD></TR>
+    <TR><TD ALIGN="LEFT">leave_count</TD><TD ALIGN="LEFT">integer</TD></TR>
+    <TR><TD ALIGN="LEFT">layout</TD><TD ALIGN="LEFT">jsonb</TD></TR>
+  </TABLE>>];
+
+  qz_responses [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD BGCOLOR="#cfe3f5" COLSPAN="2"><B>qz_responses</B></TD></TR>
+    <TR><TD ALIGN="LEFT">attempt_id</TD><TD ALIGN="LEFT">uuid (PK, FK)</TD></TR>
+    <TR><TD ALIGN="LEFT">question_id</TD><TD ALIGN="LEFT">uuid (PK, FK)</TD></TR>
+    <TR><TD ALIGN="LEFT">choice</TD><TD ALIGN="LEFT">smallint</TD></TR>
+  </TABLE>>];
+
+  auth_users -> qz_profiles [arrowtail=tee, arrowhead=teeodot];
+  qz_profiles -> qz_contests [arrowtail=tee, arrowhead=crowodot, label=" setter_id"];
+  qz_contests -> qz_contest_sources [arrowtail=tee, arrowhead=teeodot, label=" contest_id"];
+  qz_contests -> qz_questions [arrowtail=tee, arrowhead=crowodot, label=" contest_id"];
+  qz_contests -> qz_attempts [arrowtail=tee, arrowhead=crowodot, label=" contest_id"];
+  qz_profiles -> qz_attempts [arrowtail=tee, arrowhead=crowodot, label=" player_id"];
+  qz_attempts -> qz_responses [arrowtail=tee, arrowhead=crowodot, label=" attempt_id"];
+  qz_questions -> qz_responses [arrowtail=tee, arrowhead=crowodot, label=" question_id"];
+}
