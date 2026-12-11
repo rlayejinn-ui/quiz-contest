@@ -40,6 +40,7 @@ tests/db-local/schema-fingerprint.sql을 Supabase MCP(읽기 전용)로 운영 D
 - 제출하지 않았다. DB 조회 원문: [{"표시 이름":"응시자3","제출 안 함":true,"이탈":31,"대회 수":2}]
 
 5. 이번에 다시 돌리지 못한 것
-- 로그인이 필요한 명령 npm run test:db:login, npm run test:e2e:login (사용자 실행 필요)
+- 로그인이 필요한 명령 npm run test:e2e:login (사용자 실행 필요)
+  (npm run test:db:login은 17:00에 사용자가 실행해 18개 통과. 로그인-DB시험-2026-12-11.txt)
 - 배포 앱의 출제자 흐름(개최, 자료 저장, 문항 저장, 승인, AI 초안, 출제자 화면 표지). 출제자 로그인이 필요하다(사용자 직접)
 - 「[시험] 배포 확인」의 종료 뒤·공개 뒤 제출과 correct-choice(2026-12-11 23:05 뒤)

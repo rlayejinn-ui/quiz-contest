@@ -1,0 +1,42 @@
+해결하지 못한 문제: Supabase의 유출 비밀번호 검사(leaked password protection)가 꺼져 있다
+확인한 시각: 2026-12-11 17:02 KST. 설정은 바꾸지 않았다. 아래는 모두 읽기만 한 확인이다.
+
+1. 경고 원문. Supabase MCP get_advisors(security)의 해당 항목
+{
+  "name": "auth_leaked_password_protection",
+  "title": "Leaked Password Protection Disabled",
+  "level": "WARN",
+  "facing": "EXTERNAL",
+  "categories": [
+    "SECURITY"
+  ],
+  "description": "Leaked password protection is currently disabled.",
+  "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection",
+  "count": 1,
+  "findings": [
+    {
+      "detail": "Supabase Auth prevents the use of compromised passwords by checking against HaveIBeenPwned.org. Enable this feature to enhance security.",
+      "metadata": {
+        "type": "auth",
+        "entity": "Auth"
+      }
+    }
+  ]
+}
+
+2. 못 켜는 원인. Supabase MCP search_docs로 읽은 공식 문서
+   https://supabase.com/docs/guides/auth/password-security 의 「Password strength and leaked password protection」 절에 있는 알림 원문:
+   "Leaked password protection is available on the Pro Plan and above."
+   즉 이 검사는 Pro 요금제부터 쓸 수 있다. 이 프로젝트는 무료 요금제를 전제로 만들었다(docs/PRD.md OPS-2).
+   확인하지 못한 것: 대시보드의 요금제 표시와 이 항목이 잠겨 있는 화면. 클로드의 내장 브라우저는 Supabase에 로그인되어 있지 않다.
+
+3. 영향 범위. publishable 키로 GET /auth/v1/settings(공개 설정 조회, 상태 200)
+   {"disable_signup":false,"mailer_autoconfirm":false,"email":true,"github":true,"anonymous_users":false}
+   - 앱에는 이메일 가입 화면이 없지만 Auth의 이메일 가입은 열려 있다(메일 확인은 필요). 설정은 바꾸지 않았다.
+   - 따라서 이메일·비밀번호 계정은 이미 유출된 비밀번호를 써도 Supabase가 걸러 내지 않는다.
+   - 깃허브 로그인은 비밀번호를 이 앱과 Supabase가 다루지 않으므로 해당하지 않는다.
+   - 퀴즈 데이터의 접근 제한(RLS, 권한 회수, 서버의 역할 확인)과는 별개다. 계정 하나가 도용되면 그 계정이 할 수 있는 일은 할 수 있다.
+
+4. 처리
+   고치지 않는다(2026-12-11 사용자 결정: 설정을 바꾸지 않고 해결하지 못한 문제로 기록).
+   적은 곳: docs/DESIGN.md 15장, docs/REVIEW-LOG.md, README.md 「알려진 한계」, report/OUTLINE.md 7절.

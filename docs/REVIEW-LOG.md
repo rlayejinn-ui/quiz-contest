@@ -771,3 +771,10 @@ DESIGN 2~4장, 8장, 9.1·9.4·9.5절, 12~14장 가운데 1단계에 해당하�
 
 - PLAN 7.4절은 접근 설정을 개선하는 쪽으로 바꿔 그대로 두기로 했다. 사용자가 바꿀 설정, 바꾸기 전 값, 되돌리는 방법을 먼저 보고 승인한 뒤, 되돌려서 원래대로인지 확인하도록 정했다.
 - 대상은 `qz_contest_sources`의 `service_role` 읽기 권한이다. 권한을 줄이는 방향이라 노출이 늘지 않고, 되돌리기 전까지 출제자의 대회 화면만 자료를 읽지 못한다. 공고 3.3절 4번은 「바꾼」 대화 화면을 요구하며 유지 여부는 정하지 않는다(12/4 판).
+
+## 2026-12-11 보안 조언의 유출 비밀번호 검사 경고를 한계로 기록
+
+- 나온 곳: Supabase MCP `get_advisors`(보안)의 `auth_leaked_password_protection`(WARN). 단계 2·3 확인을 다시 돌리다가 읽었다.
+- 확인: 공식 문서(`https://supabase.com/docs/guides/auth/password-security`)에 「Leaked password protection is available on the Pro Plan and above.」라고 적혀 있다. 대시보드의 요금제와 잠긴 항목 화면은 클로드가 보지 못했다.
+- 결정(사용자): 설정을 바꾸지 않고 해결하지 못한 문제로 기록한다.
+- 고친 곳: `docs/DESIGN.md` 15장 「한계」에 한 줄, `README.md` 「알려진 한계」, `report/OUTLINE.md` 7절. 근거 `report/evidence/stage4-leaked-password/`. 코드는 바꾸지 않았다.
