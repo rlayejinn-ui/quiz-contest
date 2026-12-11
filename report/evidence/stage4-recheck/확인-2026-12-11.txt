@@ -1,0 +1,45 @@
+단계 2·3 확인 다시 돌리기 (2026-12-11 16:51~17시대 KST, 배포 build-sha 358479b)
+
+1. 명령 실행 결과
+같은 폴더의 run-*.txt가 원문이다(파일 이름의 「고치기전」은 증거 실행기의 기본 이름표일 뿐이다). 모두 종료 코드 0.
+- npm test: 11개 파일, 108개 통과
+- npm run typecheck, npm run lint
+- npm run test:e2e: 18개 통과(대회 50개 목록 포함. contest-link 전체 52개 = 시험 대회 50개 + 진행 중 1개 + 끝난 대회 1개, 정리 뒤 남은 시험 대회 0개)
+- npm run test:e2e:local: 20개 통과(빌드 포함)
+- npm run test:db: 3개 파일, 57개 통과
+- PGlite 마이그레이션 시험 0003~0006: 실패 0개. 확인 SQL 예행 53개, 38개 통과
+- node tests/db-local/schema-sql.mjs: db/schema.sql을 빈 PGlite에 적용, 확인 SQL 2개 통과
+- tests/live/hole-check.mjs 시작뒤 117618cf-…: 시작 뒤 변경 11건 거부, 문항 5개 그대로
+- tests/live/anon-testids.mjs(대회 2개): 로그인하지 않은 화면의 표지, 이메일 없음, build 358479b
+- tests/checks/outsider-deploy.mjs 만들기·확인·지우기: 통과, 만든 시험 대회 1개를 지움
+- tests/checks/deploy-markers.mjs: 판정 통과(build-sha=358479b, origin/main과 같음)
+- tests/checks/secrets.mjs
+
+2. db/schema.sql과 운영 DB의 대조
+tests/db-local/schema-fingerprint.sql을 Supabase MCP(읽기 전용)로 운영 DB에서 돌린 결과 원문(첫 번째, 제약을 괄호까지 비교):
+[{"kind":"열","n":33,"md5":"d45bcdfa3666f88d81b392b9ff1e054e"},{"kind":"인덱스","n":11,"md5":"21ff4fc7f517be9274b58068f9e59006"},{"kind":"제약","n":31,"md5":"c400a52859d5ba5468591b9fac083355"},{"kind":"테이블 보안","n":6,"md5":"bbe8eb2e38ca1eebf192954efabaa54a"},{"kind":"트리거","n":7,"md5":"f64e99923782020cf7c03ec185b3333c"},{"kind":"함수","n":31,"md5":"6356a316085e23d061cc60d8d1a6755f"}]
+로컬(db/schema.sql 적용)에서는 「제약」만 9a1d3cf0633d1aa563c73779bf51d45f로 달랐다.
+제약 31개를 하나씩 비교하니 BETWEEN으로 쓴 검사식 3개(qz_contests_title_chk, qz_profiles_display_name_len_chk, qz_questions_body_chk)의 AND 괄호 묶음만 달랐다.
+  운영: CHECK ((((char_length(title) >= 1) AND (char_length(title) <= 100)) AND (title = qz_trim(title))))
+  로컬: CHECK (((char_length(title) >= 1) AND (char_length(title) <= 100) AND (title = qz_trim(title))))
+괄호를 빼고 다시 비교한 운영 DB 결과 원문: [{"kind":"제약","n":31,"md5":"3dbebd7b57b55a8113a0e06d173a7381"}]
+로컬도 같은 값이다(schema-sql.mjs 실행 파일의 「지문」 줄). 나머지 5종은 처음부터 같았다.
+
+3. Supabase MCP 보안 조언(get_advisors security) 요약
+- rls_enabled_no_policy(INFO) 6건: qz_ 테이블 6개. 정책을 두지 않는 것은 설계다(DESIGN 4.1).
+- auth_leaked_password_protection(WARN) 1건: 유출 비밀번호 검사가 꺼져 있다. 이번에 바꾸지 않았다.
+
+4. 응시자3 화면(Playwright MCP 창, 클로드가 조작과 확인)
+대회 「[시험] 순위·중복 응시」(정답 공개 상태):
+- 표지: my-answers, my-score, my-answer-row 5, my-choice 5, correct-choice 5, leaderboard-row 3과 rank·name·score·elapsed
+- 내 답안 5행에 본문, 고른 답, 정답이 함께 보임. 4번만 고른 답(지하)과 정답(1층)이 다름
+- 순위표(순위, 이름, 점수, 초): 1 응시자1 4 0 / 1 응시자2 4 0 / 3 응시자3 4 26. 화면에 이메일 없음
+대회 「[시험] 배포 확인」(진행 중, 응시자3은 제출 전):
+- 대회 화면: 「이어 풀기」 링크가 보이고 data-testid가 없음. start-attempt 없음
+- 응시 화면: attempt-question 5개, answer-choice 20개(문항마다 값 1,2,3,4), submit-answers 1개, 선택된 답 없음
+- 제출하지 않았다. DB 조회 원문: [{"표시 이름":"응시자3","제출 안 함":true,"이탈":31,"대회 수":2}]
+
+5. 이번에 다시 돌리지 못한 것
+- 로그인이 필요한 명령 npm run test:db:login, npm run test:e2e:login (사용자 실행 필요)
+- 배포 앱의 출제자 흐름(개최, 자료 저장, 문항 저장, 승인, AI 초안, 출제자 화면 표지). 출제자 로그인이 필요하다(사용자 직접)
+- 「[시험] 배포 확인」의 종료 뒤·공개 뒤 제출과 correct-choice(2026-12-11 23:05 뒤)

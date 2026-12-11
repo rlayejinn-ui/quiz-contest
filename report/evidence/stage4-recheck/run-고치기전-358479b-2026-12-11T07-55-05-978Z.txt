@@ -1,0 +1,41 @@
+실행 시각: 2026-12-11T07:55:05.978Z
+이름표: 고치기전
+git log -1 --oneline: 358479b docs: 앱 화면 거절 시험(U7) 기록과 단계 4 거절 확인 체크
+git status --short:
+?? db/schema.sql
+?? report/evidence/screens/
+?? report/evidence/stage4-recheck/
+?? "report/\353\263\264\352\263\240\354\204\234 \352\273\215\353\215\260\352\270\260.docx"
+?? "report/\354\260\270\352\263\240/"
+?? tests/db-local/schema-fingerprint.sql
+?? tests/db-local/schema-sql.mjs
+명령: node tests/checks/deploy-markers.mjs
+----- 출력 원문 시작 -----
+origin/main: 358479b
+깃허브에 기록된 배포 상태(Vercel):
+success
+Vercel: success Deployment has completed
+
+===== https://quiz-contest-two.vercel.app/ (로그인하지 않음) =====
+HTTP 200, 최종 주소 https://quiz-contest-two.vercel.app/
+build-sha=358479b (origin/main과 같음)
+submitter=1931 김예진
+점검 코드의 콘솔 출력 원문:
+① 이 화면에 있는 공고 표지 8개: login-email, login-password, login-submit, login-github, contest-link, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+필요한 표지 중 빠진 것: 없음
+
+===== https://quiz-contest-two.vercel.app/login (로그인하지 않음) =====
+HTTP 200, 최종 주소 https://quiz-contest-two.vercel.app/login
+build-sha=358479b (origin/main과 같음)
+submitter=1931 김예진
+점검 코드의 콘솔 출력 원문:
+① 이 화면에 있는 공고 표지 7개: login-email, login-password, login-submit, login-github, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+필요한 표지 중 빠진 것: 없음
+
+판정: 통과
+----- 출력 원문 끝 -----
+종료 코드: 0

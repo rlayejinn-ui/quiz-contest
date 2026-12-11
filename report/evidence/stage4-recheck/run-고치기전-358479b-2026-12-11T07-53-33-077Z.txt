@@ -1,0 +1,18 @@
+실행 시각: 2026-12-11T07:53:33.077Z
+이름표: 고치기전
+git log -1 --oneline: 358479b docs: 앱 화면 거절 시험(U7) 기록과 단계 4 거절 확인 체크
+git status --short:
+?? db/schema.sql
+?? report/evidence/screens/
+?? report/evidence/stage4-recheck/
+?? "report/\353\263\264\352\263\240\354\204\234 \352\273\215\353\215\260\352\270\260.docx"
+?? "report/\354\260\270\352\263\240/"
+?? tests/db-local/schema-fingerprint.sql
+?? tests/db-local/schema-sql.mjs
+명령: node tests/checks/secrets.mjs
+----- 출력 원문 시작 -----
+명령: git grep -nE "sb_secret_[A-Za-z0-9_-]{10,}|sk-or-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}" -- . ":(exclude)docs/기말*"
+git grep 종료 코드: 1 (1이면 일치 없음)
+판정: 통과(값이 나오지 않음)
+----- 출력 원문 끝 -----
+종료 코드: 0

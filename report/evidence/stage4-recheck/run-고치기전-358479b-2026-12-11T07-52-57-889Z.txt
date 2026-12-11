@@ -1,0 +1,244 @@
+실행 시각: 2026-12-11T07:52:57.889Z
+이름표: 고치기전
+git log -1 --oneline: 358479b docs: 앱 화면 거절 시험(U7) 기록과 단계 4 거절 확인 체크
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage4-recheck/
+?? "report/\353\263\264\352\263\240\354\204\234 \352\273\215\353\215\260\352\270\260.docx"
+?? "report/\354\260\270\352\263\240/"
+명령: npm run test:db
+----- 출력 원문 시작 -----
+
+> quiz-contest@0.1.0 test:db
+> vitest run --config vitest.db.config.mts
+
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+{"시험":"H-01 GET qz_contests","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_contests TO anon;\",\"message\":\"permission denied for table qz_contests\"}"}
+{"시험":"H-01 POST qz_contests","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.qz_contests TO anon;\",\"message\":\"permission denied for table qz_contests\"}"}
+{"시험":"H-01 PATCH qz_contests","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_contests TO anon;\",\"message\":\"permission denied for table qz_contests\"}"}
+{"시험":"H-01 DELETE qz_contests","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, DELETE ON public.qz_contests TO anon;\",\"message\":\"permission denied for table qz_contests\"}"}
+ ✓ tests/db/contests.test.ts > H-01, H-02 publishable 키로 새 테이블과 함수에 직접 접근 > qz_contests: 읽기, 삽입, 갱신, 삭제가 모두 거부된다 575ms
+{"시험":"H-01 GET qz_contest_sources","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_contest_sources TO anon;\",\"message\":\"permission denied for table qz_contest_sources\"}"}
+{"시험":"H-01 POST qz_contest_sources","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.qz_contest_sources TO anon;\",\"message\":\"permission denied for table qz_contest_sources\"}"}
+{"시험":"H-01 PATCH qz_contest_sources","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_contest_sources TO anon;\",\"message\":\"permission denied for table qz_contest_sources\"}"}
+{"시험":"H-01 DELETE qz_contest_sources","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, DELETE ON public.qz_contest_sources TO anon;\",\"message\":\"permission denied for table qz_contest_sources\"}"}
+ ✓ tests/db/contests.test.ts > H-01, H-02 publishable 키로 새 테이블과 함수에 직접 접근 > qz_contest_sources: 읽기, 삽입, 갱신, 삭제가 모두 거부된다 414ms
+{"시험":"H-01 GET qz_questions","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_questions TO anon;\",\"message\":\"permission denied for table qz_questions\"}"}
+{"시험":"H-01 POST qz_questions","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.qz_questions TO anon;\",\"message\":\"permission denied for table qz_questions\"}"}
+{"시험":"H-01 PATCH qz_questions","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_questions TO anon;\",\"message\":\"permission denied for table qz_questions\"}"}
+{"시험":"H-01 DELETE qz_questions","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, DELETE ON public.qz_questions TO anon;\",\"message\":\"permission denied for table qz_questions\"}"}
+{"시험":"H-02 qz_contests_public","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_contests_public\"}"}
+{"시험":"H-02 qz_create_contest","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_create_contest\"}"}
+ ✓ tests/db/contests.test.ts > H-01, H-02 publishable 키로 새 테이블과 함수에 직접 접근 > qz_questions: 읽기, 삽입, 갱신, 삭제가 모두 거부된다 176ms
+{"시험":"H-02 qz_update_contest","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_update_contest\"}"}
+{"시험":"H-02 qz_delete_contest","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_delete_contest\"}"}
+{"시험":"H-02 qz_save_source","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_save_source\"}"}
+{"시험":"H-02 qz_delete_question","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_delete_question\"}"}
+{"시험":"H-02 qz_set_approval","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_set_approval\"}"}
+{"시험":"H-02 qz_normalize","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_normalize\"}"}
+ ✓ tests/db/contests.test.ts > H-01, H-02 publishable 키로 새 테이블과 함수에 직접 접근 > 새 RPC 11개 이하가 모두 거부된다(영번호라 허용되더라도 바뀌는 것이 없다) 278ms
+{"시험":"R-01 secret POST qz_contests","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT INSERT ON public.qz_contests TO service_role;\",\"message\":\"permission denied for table qz_contests\"}"}
+{"시험":"R-01 secret POST qz_contest_sources","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT INSERT ON public.qz_contest_sources TO service_role;\",\"message\":\"permission denied for table qz_contest_sources\"}"}
+{"시험":"R-01 secret POST qz_questions","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT INSERT ON public.qz_questions TO service_role;\",\"message\":\"permission denied for table qz_questions\"}"}
+{"시험":"B-04 359초","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:대회 길이는 6분 이상이어야 합니다\"}"}
+{"시험":"B-04 86401초","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:대회 길이는 24시간 이하여야 합니다\"}"}
+{"시험":"B-04 360초","상태":200,"본문":"\"266dcb23-e5f1-4063-b489-7e0023f6d241\""}
+ ✓ tests/db/contests.test.ts > H-01, H-02 publishable 키로 새 테이블과 함수에 직접 접근 > secret 키로도 테이블에 직접 쓸 수 없다(함수로만 쓴다) 123ms
+{"시험":"B-04 86400초","상태":200,"본문":"\"d059c72a-f398-4eb2-becb-7f0e640a464b\""}
+{"시험":"B-05 과거","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:시작 시각은 지금보다 뒤여야 합니다\"}"}
+{"시험":"B-05 미래","상태":200,"본문":"\"d54a948a-fac8-490b-959f-11e47cfc9599\""}
+ ✓ tests/db/contests.test.ts > B-04 대회 길이, B-05 시작 시각 > 5분 59초와 24시간 1초는 거부, 6분과 24시간은 저장 133ms
+{"시험":"B-05 정리","상태":204,"본문":"null"}
+{"시험":"B-10 대회","상태":200,"본문":"\"37187581-4b57-43dd-a268-dd55a39d596f\""}
+ ✓ tests/db/contests.test.ts > B-04 대회 길이, B-05 시작 시각 > 지금보다 5초 앞선 시작은 거부, 2분 뒤 시작은 저장 110ms
+ ✓ tests/db/contests.test.ts > B-10 입력 길이 경계 > 시험용 대회 40ms
+{"시험":"B-10 자료 20000","상태":204,"본문":"null"}
+{"시험":"B-10 자료 20001","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:자료는 20000자 이하여야 합니다\"}"}
+ ✓ tests/db/contests.test.ts > B-10 입력 길이 경계 > 자료 20000자는 저장, 20001자는 막힘 214ms
+{"시험":"B-10 제목 100","상태":200,"본문":"\"a930bbf5-6f9a-4600-a27c-872d3e78a8ea\""}
+{"시험":"B-10 제목 101","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:입력을 확인하세요(대회 이름은 1~100자)\"}"}
+ ✓ tests/db/contests.test.ts > B-10 입력 길이 경계 > 제목 100자는 저장, 101자는 막힘 75ms
+{"시험":"B-10 본문 500","상태":200,"본문":"\"045a209d-1d4d-43f6-97ad-15bb4291f421\""}
+{"시험":"B-10 본문 501","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:입력을 확인하세요(본문은 1~500자)\"}"}
+{"시험":"B-10 선택지 200","상태":200,"본문":"\"22e91232-9a35-48e2-84bd-2e5897dd1bc8\""}
+{"시험":"B-10 선택지 201","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:입력을 확인하세요(선택지 1번은 1~200자)\"}"}
+{"시험":"B-10 판단 기준 300","상태":200,"본문":"\"9c7f6ccc-c718-4cc0-a455-cd80d07d01db\""}
+{"시험":"B-10 판단 기준 301","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:입력을 확인하세요(판단 기준은 300자 이하)\"}"}
+{"시험":"B-10 근거 문장 1000","상태":200,"본문":"\"089829f6-4e61-4a47-ab5b-4050bea057b8\""}
+{"시험":"B-10 근거 문장 1001","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:입력을 확인하세요(근거 문장은 1000자 이하)\"}"}
+{"시험":"B-10 근거의 출처 300","상태":200,"본문":"\"e346f998-2125-4578-b333-a5d0b2ca826d\""}
+{"시험":"B-10 근거의 출처 301","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:입력을 확인하세요(근거의 출처는 300자 이하)\"}"}
+ ✓ tests/db/contests.test.ts > B-10 입력 길이 경계 > 본문, 선택지, 판단 기준, 근거 문장, 근거의 출처의 상한과 상한 + 1 461ms
+{"시험":"H-07 대회","상태":200,"본문":"\"27e96512-f1bf-4e1f-ade3-0a144858cbbc\""}
+{"시험":"H-07 본문 가장 저장","상태":200,"본문":"\"82ef7f75-cbf4-4374-b334-2db66f4f9bb0\""}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 자료가 있는 시험용 대회 55ms
+{"시험":"H-07 본문 가장 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 1번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 본문 가장 기준 추가","상태":200,"본문":"\"82ef7f75-cbf4-4374-b334-2db66f4f9bb0\""}
+{"시험":"H-07 본문 가장 승인","상태":204,"본문":"null"}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「가장」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 196ms
+{"시험":"H-07 선택지 가장 저장","상태":200,"본문":"\"488d198b-b53d-4965-a1ce-50173803b8b3\""}
+{"시험":"H-07 선택지 가장 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 2번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 선택지 가장 기준 추가","상태":200,"본문":"\"488d198b-b53d-4965-a1ce-50173803b8b3\""}
+{"시험":"H-07 선택지 가장 승인","상태":204,"본문":"null"}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「가장」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 219ms
+{"시험":"H-07 본문 최초 저장","상태":200,"본문":"\"4da35c23-f73f-4853-b2f9-95aebe1f034a\""}
+{"시험":"H-07 본문 최초 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 3번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 본문 최초 기준 추가","상태":200,"본문":"\"4da35c23-f73f-4853-b2f9-95aebe1f034a\""}
+{"시험":"H-07 본문 최초 승인","상태":204,"본문":"null"}
+{"시험":"H-07 선택지 최초 저장","상태":200,"본문":"\"1f7374a6-4067-4df4-80a6-45bb2fbe394d\""}
+{"시험":"H-07 선택지 최초 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 4번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 선택지 최초 기준 추가","상태":200,"본문":"\"1f7374a6-4067-4df4-80a6-45bb2fbe394d\""}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「최초」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 152ms
+{"시험":"H-07 선택지 최초 승인","상태":204,"본문":"null"}
+{"시험":"H-07 본문 최고 저장","상태":200,"본문":"\"45059564-d041-44e6-b88d-867425f81364\""}
+{"시험":"H-07 본문 최고 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 5번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 본문 최고 기준 추가","상태":200,"본문":"\"45059564-d041-44e6-b88d-867425f81364\""}
+{"시험":"H-07 본문 최고 승인","상태":204,"본문":"null"}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「최초」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 135ms
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「최고」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 97ms
+{"시험":"H-07 선택지 최고 저장","상태":200,"본문":"\"a0d8470f-09cb-40b0-a1c5-51da975921d1\""}
+{"시험":"H-07 선택지 최고 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 6번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 선택지 최고 기준 추가","상태":200,"본문":"\"a0d8470f-09cb-40b0-a1c5-51da975921d1\""}
+{"시험":"H-07 선택지 최고 승인","상태":204,"본문":"null"}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「최고」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 85ms
+{"시험":"H-07 본문 제일 저장","상태":200,"본문":"\"f3160251-f4fa-48ca-b1fb-f8354ecd060a\""}
+{"시험":"H-07 본문 제일 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 7번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 본문 제일 기준 추가","상태":200,"본문":"\"f3160251-f4fa-48ca-b1fb-f8354ecd060a\""}
+{"시험":"H-07 본문 제일 승인","상태":204,"본문":"null"}
+{"시험":"H-07 선택지 제일 저장","상태":200,"본문":"\"b7f2e391-c04b-4830-b52b-c4282ecd5cb3\""}
+{"시험":"H-07 선택지 제일 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 8번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 선택지 제일 기준 추가","상태":200,"본문":"\"b7f2e391-c04b-4830-b52b-c4282ecd5cb3\""}
+{"시험":"H-07 선택지 제일 승인","상태":204,"본문":"null"}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「제일」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 127ms
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「제일」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 106ms
+{"시험":"H-07 본문 최대 저장","상태":200,"본문":"\"da97e5e9-51cc-4723-a220-5bf749fb8b0f\""}
+{"시험":"H-07 본문 최대 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 9번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 본문 최대 기준 추가","상태":200,"본문":"\"da97e5e9-51cc-4723-a220-5bf749fb8b0f\""}
+{"시험":"H-07 본문 최대 승인","상태":204,"본문":"null"}
+{"시험":"H-07 선택지 최대 저장","상태":200,"본문":"\"c850f1af-6e50-4044-aa42-628c1370a826\""}
+{"시험":"H-07 선택지 최대 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 10번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 선택지 최대 기준 추가","상태":200,"본문":"\"c850f1af-6e50-4044-aa42-628c1370a826\""}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「최대」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 115ms
+{"시험":"H-07 선택지 최대 승인","상태":204,"본문":"null"}
+{"시험":"H-07 본문 최소 저장","상태":200,"본문":"\"56c98bfb-a97f-432e-bbbb-d1fc56fa39fe\""}
+{"시험":"H-07 본문 최소 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 11번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 본문 최소 기준 추가","상태":200,"본문":"\"56c98bfb-a97f-432e-bbbb-d1fc56fa39fe\""}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「최대」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 112ms
+{"시험":"H-07 본문 최소 승인","상태":204,"본문":"null"}
+{"시험":"H-07 선택지 최소 저장","상태":200,"본문":"\"0e74df3c-ed32-42e1-b505-9ca19a4f01b9\""}
+{"시험":"H-07 선택지 최소 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 12번: 최상급 표현이 있어 판단 기준이 필요합니다\"}"}
+{"시험":"H-07 선택지 최소 기준 추가","상태":200,"본문":"\"0e74df3c-ed32-42e1-b505-9ca19a4f01b9\""}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 본문의 「최소」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 158ms
+{"시험":"H-07 선택지 최소 승인","상태":204,"본문":"null"}
+{"시험":"H-07 근거 한 글자 저장","상태":200,"본문":"\"63013287-92e8-4041-be24-738936676ea8\""}
+{"시험":"H-07 근거 한 글자 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 13번: 근거 문장이 자료에 없습니다\"}"}
+{"시험":"H-07 출처 없음 저장","상태":200,"본문":"\"331b4706-5d98-4455-928e-e032c3d319b8\""}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 선택지의 「최소」: 판단 기준이 없으면(공백만 포함) 막힘, 있으면 승인 192ms
+{"시험":"H-07 출처 없음 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 14번: 근거의 출처가 비어 있습니다\"}"}
+{"시험":"H-07 선택지 중복 저장","상태":200,"본문":"\"53f51d1a-af4d-4255-bcd0-7c412e3b9d8a\""}
+{"시험":"H-07 선택지 중복 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 15번: 선택지 4개가 서로 달라야 합니다\"}"}
+{"시험":"H-07 출처 빈 초안","상태":200,"본문":"\"db2f8bf9-a230-4c67-87fa-6a666fbf8073\""}
+{"시험":"H-07 출처 채우기 전 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항 16번: 근거의 출처가 비어 있습니다\"}"}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 근거 문장 한 글자 다름, 근거의 출처 없음, 선택지 공백만 다름은 막힘 145ms
+{"시험":"H-07 출처 채우기","상태":200,"본문":"\"db2f8bf9-a230-4c67-87fa-6a666fbf8073\""}
+{"시험":"H-07 출처 채운 뒤 승인","상태":204,"본문":"null"}
+{"시험":"H-12 대회","상태":200,"본문":"\"3ae307b6-28d2-4603-958a-5a49f1d23a52\""}
+{"시험":"H-12 문항","상태":200,"본문":"\"54abc8e9-b7b0-4f32-b4c5-8d7608705542\""}
+{"시험":"H-12 응시자 개최","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:출제자만 대회를 열 수 있습니다\"}"}
+{"시험":"H-12 없는 사용자 개최","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:출제자만 대회를 열 수 있습니다\"}"}
+ ✓ tests/db/contests.test.ts > H-07 승인 조건(함수를 직접 불러도 막힌다) > 출처가 빈 초안(AI 초안)은 출처만 채워 고치면 승인되고 다른 칸은 그대로다 153ms
+ ✓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 출제자1의 대회와 문항 44ms
+{"시험":"H-12 응시자 문항","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:출제자만 할 수 있습니다\"}"}
+{"시험":"H-12 응시자 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:출제자만 할 수 있습니다\"}"}
+{"시험":"H-12 남 수정","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:자기 대회만 바꿀 수 있습니다\"}"}
+{"시험":"H-12 남 자료","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:자기 대회만 바꿀 수 있습니다\"}"}
+{"시험":"H-12 남 문항 추가","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:자기 대회만 바꿀 수 있습니다\"}"}
+ ✓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 응시자와 외부인의 개최, 문항 저장, 승인이 거부된다 97ms
+{"시험":"H-12 남 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:자기 대회만 바꿀 수 있습니다\"}"}
+{"시험":"H-12 남 문항 삭제","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:자기 대회만 바꿀 수 있습니다\"}"}
+{"시험":"H-12 남 대회 삭제","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:자기 대회만 바꿀 수 있습니다\"}"}
+{"시험":"H-13 정답 0","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:입력을 확인하세요(정답 번호는 1~4)\"}"}
+{"시험":"H-13 정답 5","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:입력을 확인하세요(정답 번호는 1~4)\"}"}
+{"시험":"H-13 선택지 3","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:입력을 확인하세요(선택지는 4개)\"}"}
+{"시험":"H-13 선택지 5","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:입력을 확인하세요(선택지는 4개)\"}"}
+ ✓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 다른 출제자의 수정, 삭제, 자료, 문항, 승인이 거부된다 154ms
+{"시험":"H-13 정답 \"a\"","상태":400,"본문":"{\"code\":\"22P02\",\"details\":null,\"hint\":null,\"message\":\"invalid input syntax for type integer: \\\"a\\\"\"}"}
+{"시험":"H-13 정답 1.5","상태":400,"본문":"{\"code\":\"22P02\",\"details\":null,\"hint\":null,\"message\":\"invalid input syntax for type integer: \\\"1.5\\\"\"}"}
+{"시험":"H-13 없는 문항 승인","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:대회를 찾을 수 없습니다\"}"}
+{"시험":"H-13 없는 문항 수정","상태":400,"본문":"{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"qz:막힘:문항을 찾을 수 없습니다\"}"}
+{"시험":"R 목록 열","상태":200,"본문":"[{\"id\":\"3ae307b6-28d2-4603-958a-5a49f1d23a52\",\"title\":\"[시험] H-12\",\"starts_at\":\"2027-01-10T07:53:05.852+00:00\",\"ends_at\":\"2027-01-10T08:03:05.852+00:00\",\"setter_name\":\"출제자1\",\"approved_count\":0,\"stage\":\"upcoming\"}]"}
+ ✓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 정답 번호 0, 5와 선택지 3개, 5개는 막힘이고 숫자가 아닌 값과 소수는 오류다 130ms
+ ✓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 없는 문항 번호는 막힘이다 47ms
+ ✓ tests/db/contests.test.ts > H-12 역할과 소유, H-13 입력 검증 > 목록 함수는 정해진 열만 돌려준다(이메일과 사용자 번호 없음) 23ms
+{"시험":"normalize 일치","비교":19,"다른것":[]}
+ ✓ tests/db/contests.test.ts > qz_normalize(SQL)와 정규화(TS)가 같은 결과를 낸다 > 공백 후보 19개를 앞, 가운데(두 번), 뒤에 넣어 비교한다 452ms
+{"시험":"정리","만든":6,"삭제실패":0,"남은시험대회":2}
+{"시험":"H-01","키":"publishable","요청":"GET qz_attempts?select=*&limit=1","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_attempts TO anon;\",\"message\":\"permission denied for table qz_attempts\"}"}
+{"시험":"H-01","키":"publishable","요청":"POST qz_attempts","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.qz_attempts TO anon;\",\"message\":\"permission denied for table qz_attempts\"}"}
+{"시험":"H-01","키":"publishable","요청":"PATCH qz_attempts?id=eq.00000000-0000-0000-0000-000000000000","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.qz_attempts TO anon;\",\"message\":\"permission denied for table qz_attempts\"}"}
+{"시험":"H-01","키":"publishable","요청":"DELETE qz_attempts?id=eq.00000000-0000-0000-0000-000000000000","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, DELETE ON public.qz_attempts TO anon;\",\"message\":\"permission denied for table qz_attempts\"}"}
+ ✓ tests/db/attempts.test.ts > H-01 publishable 키로 응시 테이블 직접 접근 > qz_attempts: 읽기와 쓰기 거부 232ms
+{"시험":"H-01","키":"publishable","요청":"GET qz_responses?select=*&limit=1","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_responses TO anon;\",\"message\":\"permission denied for table qz_responses\"}"}
+{"시험":"H-01","키":"publishable","요청":"POST qz_responses","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.qz_responses TO anon;\",\"message\":\"permission denied for table qz_responses"}
+{"시험":"H-01","키":"publishable","요청":"PATCH qz_responses?attempt_id=eq.00000000-0000-0000-0000-000000000000","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.qz_responses TO anon;\",\"message\":\"permission denied for table qz_responses"}
+{"시험":"H-01","키":"publishable","요청":"DELETE qz_responses?attempt_id=eq.00000000-0000-0000-0000-000000000000","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, DELETE ON public.qz_responses TO anon;\",\"message\":\"permission denied for table qz_responses"}
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_start_attempt","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_start_attempt\"}"}
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_attempt_view","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_attempt_view\"}"}
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_submit_attempt","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_submit_attempt\"}"}
+ ✓ tests/db/attempts.test.ts > H-01 publishable 키로 응시 테이블 직접 접근 > qz_responses: 읽기와 쓰기 거부 145ms
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_start_attempt 거부 29ms
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_attempt_view 거부 27ms
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_submit_attempt 거부 28ms
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_record_leave","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_record_leave\"}"}
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_my_answers","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_my_answers\"}"}
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_leaderboard","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_leaderboard\"}"}
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_record_leave 거부 24ms
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_my_answers 거부 40ms
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_leaderboard 거부 19ms
+{"시험":"H-02","키":"publishable","요청":"POST rpc/qz_setter_attempts","상태":401,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function qz_setter_attempts\"}"}
+{"시험":"H-04","키":"secret","요청":"PATCH qz_attempts?id=eq.00000000-0000-0000-0000-000000000000","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT UPDATE ON public.qz_attempts TO service_role;\",\"message\":\"permission denied for table qz_attempts\"}"}
+{"시험":"H-04","키":"secret","요청":"POST qz_attempts","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT INSERT ON public.qz_attempts TO service_role;\",\"message\":\"permission denied for table qz_attempts\"}"}
+{"시험":"H-04","키":"secret","요청":"DELETE qz_attempts?id=eq.00000000-0000-0000-0000-000000000000","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT DELETE ON public.qz_attempts TO service_role;\",\"message\":\"permission denied for table qz_attempts\"}"}
+ ✓ tests/db/attempts.test.ts > H-02 publishable 키로 응시 함수 직접 호출 > qz_setter_attempts 거부 19ms
+ ✓ tests/db/attempts.test.ts > H-04 secret 키로도 점수와 답을 직접 쓸 수 없음 > qz_attempts의 점수, 시각, 이탈 횟수 직접 수정 거부 30ms
+ ✓ tests/db/attempts.test.ts > H-04 secret 키로도 점수와 답을 직접 쓸 수 없음 > qz_attempts 직접 삽입과 삭제 거부 52ms
+{"시험":"H-04","키":"secret","요청":"POST qz_responses","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.qz_responses TO service_role;\",\"message\":\"permission denied for table qz_r"}
+{"시험":"H-04","키":"secret","요청":"PATCH qz_responses?attempt_id=eq.00000000-0000-0000-0000-000000000000","상태":403,"본문":"{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.qz_responses TO service_role;\",\"message\":\"permission denied for table qz_r"}
+ ✓ tests/db/attempts.test.ts > H-04 secret 키로도 점수와 답을 직접 쓸 수 없음 > qz_responses 직접 쓰기 거부 65ms
+{"시험":"H-01 GET","키":"publishable","요청":"GET /rest/v1/qz_profiles?select=display_name,role","상태":401,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_profiles TO anon;","message":"permission denied for table qz_profiles"}}
+ ✓ tests/db/profiles.test.ts > H-01 publishable 키로 qz_profiles 직접 접근 > 읽기가 거부되고 행이 오지 않는다 73ms
+{"시험":"H-01 POST","키":"publishable","요청":"POST /rest/v1/qz_profiles","상태":401,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.qz_profiles TO anon;","message":"permission denied for table qz_profiles"}}
+{"시험":"H-01 PATCH","키":"publishable","요청":"PATCH /rest/v1/qz_profiles?display_name=eq.%EC%9D%91%EC%8B%9C%EC%9E%901","상태":401,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.qz_profiles TO anon;","message":"permission denied for table qz_profiles"}}
+{"시험":"H-01 DELETE","키":"publishable","요청":"DELETE /rest/v1/qz_profiles?user_id=eq.00000000-0000-0000-0000-000000000000","상태":401,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, DELETE ON public.qz_profiles TO anon;","message":"permission denied for table qz_profiles"}}
+ ✓ tests/db/profiles.test.ts > H-01 publishable 키로 qz_profiles 직접 접근 > 삽입이 거부된다(제약을 어기는 값이라 허용되더라도 행이 생기지 않는다) 30ms
+ ✓ tests/db/profiles.test.ts > H-01 publishable 키로 qz_profiles 직접 접근 > 갱신이 거부된다(역할을 지금 값 그대로 보내 허용되더라도 바뀌지 않는다) 51ms
+ ✓ tests/db/profiles.test.ts > H-01 publishable 키로 qz_profiles 직접 접근 > 삭제가 거부된다(없는 번호라 허용되더라도 지워지는 행이 없다) 23ms
+{"시험":"H-02 qz_create_profile","키":"publishable","요청":"POST /rest/v1/rpc/qz_create_profile","상태":401,"본문":{"code":"42501","details":null,"hint":null,"message":"permission denied for function qz_create_profile"}}
+{"시험":"H-02 qz_profiles_guard","키":"publishable","요청":"POST /rest/v1/rpc/qz_profiles_guard","상태":404,"본문":{"code":"PGRST202","details":"Searched for the function public.qz_profiles_guard without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.qz_profiles_guard without parameters in the schema cache"}}
+ ✓ tests/db/profiles.test.ts > H-02 publishable 키로 RPC 직접 호출 > qz_create_profile 호출이 거부된다(영번호라 허용되더라도 행이 생기지 않는다) 42ms
+ ✓ tests/db/profiles.test.ts > H-02 publishable 키로 RPC 직접 호출 > 트리거 함수 qz_profiles_guard는 직접 부를 수 없다 56ms
+{"시험":"H-02 rls_auto_enable","키":"publishable","요청":"POST /rest/v1/rpc/rls_auto_enable","상태":401,"본문":{"code":"42501","details":null,"hint":null,"message":"permission denied for function rls_auto_enable"}}
+{"시험":"R-01 GET","키":"secret","요청":"GET /rest/v1/qz_profiles?select=display_name,role&order=display_name&display_name=in.(%EC%B6%9C%EC%A0%9C%EC%9E%901,%EC%B6%9C%EC%A0%9C%EC%9E%902,%EC%9D%91%EC%8B%9C%EC%9E%901,%EC%9D%91%EC%8B%9C%EC%9E%902,%EC%9D%91%EC%8B%9C%EC%9E%903)","상태":200,"본문":[{"display_name":"응시자1","role":"player"},{"display_name":"응시자2","role":"player"},{"display_name":"응시자3","role":"player"},{"display_name":"출제자1","role":"setter"},{"display_name":"출제자2","role":"setter"}]}
+{"시험":"R-01 PATCH role","키":"secret","요청":"PATCH /rest/v1/qz_profiles?display_name=eq.%EC%9D%91%EC%8B%9C%EC%9E%901","상태":403,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.qz_profiles TO service_role;","message":"permission denied for table qz_profiles"}}
+{"시험":"R-01 POST","키":"secret","요청":"POST /rest/v1/qz_profiles","상태":403,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.qz_profiles TO service_role;","message":"permission denied for table qz_profiles"}}
+ ✓ tests/db/profiles.test.ts > H-02 보완: qz_가 아닌 public 함수(Supabase가 만든 rls_auto_enable) > publishable 키로 직접 부르면 오류이고 어떤 데이터도 오지 않는다 47ms
+ ✓ tests/db/profiles.test.ts > R-01 secret 키(서버 코드의 권한)로 본 qz_profiles > 읽기는 된다: 열을 명시해 표시 이름과 역할만 읽고 채점용 프로필 5행이 맞다 28ms
+{"시험":"R-01 DELETE","키":"secret","요청":"DELETE /rest/v1/qz_profiles?user_id=eq.00000000-0000-0000-0000-000000000000","상태":403,"본문":{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT DELETE ON public.qz_profiles TO service_role;","message":"permission denied for table qz_profiles"}}
+{"시험":"R-01 RPC 재호출","키":"secret","요청":"POST /rest/v1/rpc/qz_create_profile {p_user:(응시자1의 번호), p_name:재호출시험, p_role:setter}","상태":400,"본문":{"code":"P0001","details":null,"hint":null,"message":"qz:막힘:이미 프로필이 있어 역할을 다시 고를 수 없습니다"}}
+ ✓ tests/db/profiles.test.ts > R-01 secret 키(서버 코드의 권한)로 본 qz_profiles > 테이블에 직접 쓰기는 모두 거부된다(갱신, 삽입, 삭제) 96ms
+ ✓ tests/db/profiles.test.ts > R-01 secret 키(서버 코드의 권한)로 본 qz_profiles > qz_create_profile을 이미 프로필이 있는 사용자에게 다시 부르면 거부된다(역할도 못 바꾼다) 99ms
+{"시험":"R-01 RPC 잘못된 역할","키":"secret","요청":"POST /rest/v1/rpc/qz_create_profile","상태":400,"본문":{"code":"P0001","details":null,"hint":null,"message":"qz:막힘:역할을 고르세요"}}
+{"시험":"R-01 RPC 긴 이름","키":"secret","요청":"POST /rest/v1/rpc/qz_create_profile","상태":400,"본문":{"code":"P0001","details":null,"hint":null,"message":"qz:막힘:표시 이름은 1~20자여야 합니다"}}
+{"시험":"R-01 RPC 없는 사용자","키":"secret","요청":"POST /rest/v1/rpc/qz_create_profile","상태":400,"본문":{"code":"P0001","details":null,"hint":null,"message":"qz:막힘:로그인이 필요합니다"}}
+ ✓ tests/db/profiles.test.ts > R-01 secret 키(서버 코드의 권한)로 본 qz_profiles > qz_create_profile의 입력 거부: 잘못된 역할, 너무 긴 이름, 없는 사용자 75ms
+{"시험":"R-01 시험 뒤 GET","키":"secret","요청":"GET /rest/v1/qz_profiles?select=display_name,role&order=display_name&display_name=in.(%EC%B6%9C%EC%A0%9C%EC%9E%901,%EC%B6%9C%EC%A0%9C%EC%9E%902,%EC%9D%91%EC%8B%9C%EC%9E%901,%EC%9D%91%EC%8B%9C%EC%9E%902,%EC%9D%91%EC%8B%9C%EC%9E%903)","상태":200,"본문":[{"display_name":"응시자1","role":"player"},{"display_name":"응시자2","role":"player"},{"display_name":"응시자3","role":"player"},{"display_name":"출제자1","role":"setter"},{"display_name":"출제자2","role":"setter"}]}
+ ✓ tests/db/profiles.test.ts > R-01 secret 키(서버 코드의 권한)로 본 qz_profiles > 위 시험을 모두 거친 뒤에도 채점용 프로필 5행이 그대로다(다른 계정의 행은 보지 않는다) 48ms
+
+ Test Files  3 passed (3)
+      Tests  57 passed (57)
+   Start at  16:52:58
+   Duration  8.39s (tests 100%)
+----- 출력 원문 끝 -----
+종료 코드: 0

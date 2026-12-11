@@ -1,0 +1,32 @@
+실행 시각: 2026-12-11T07:54:56.643Z
+이름표: 고치기전
+git log -1 --oneline: 358479b docs: 앱 화면 거절 시험(U7) 기록과 단계 4 거절 확인 체크
+git status --short:
+?? db/schema.sql
+?? report/evidence/screens/
+?? report/evidence/stage4-recheck/
+?? "report/\353\263\264\352\263\240\354\204\234 \352\273\215\353\215\260\352\270\260.docx"
+?? "report/\354\260\270\352\263\240/"
+?? tests/db-local/schema-fingerprint.sql
+?? tests/db-local/schema-sql.mjs
+명령: node tests/live/anon-testids.mjs 6494bcf1-cdae-4a65-8246-fe56d44a5b63
+----- 출력 원문 시작 -----
+
+== T-01 첫 화면(외부인)
+① 이 화면에 있는 공고 표지 8개: login-email, login-password, login-submit, login-github, contest-link, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+
+== T-02 /login(외부인)
+① 이 화면에 있는 공고 표지 7개: login-email, login-password, login-submit, login-github, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+
+== T-12 대회 화면(외부인)
+① 이 화면에 있는 공고 표지 8개: result, leaderboard-row, rank, name, score, elapsed, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+이 화면에 있어야 할 표지가 ①에 모두 있는지 공고 2.6절 목록과 비교해 확인함
+
+{"순위표":["1 응시자1 4 79"],"숫자만":true,"이메일":false,"응시시작_내답안_자료":[0,0,0],"build":"358479b"}
+----- 출력 원문 끝 -----
+종료 코드: 0

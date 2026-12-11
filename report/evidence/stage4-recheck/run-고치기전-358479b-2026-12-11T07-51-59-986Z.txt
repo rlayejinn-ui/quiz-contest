@@ -1,0 +1,23 @@
+실행 시각: 2026-12-11T07:51:59.986Z
+이름표: 고치기전
+git log -1 --oneline: 358479b docs: 앱 화면 거절 시험(U7) 기록과 단계 4 거절 확인 체크
+git status --short:
+?? report/evidence/screens/
+?? "report/\353\263\264\352\263\240\354\204\234 \352\273\215\353\215\260\352\270\260.docx"
+?? "report/\354\260\270\352\263\240/"
+명령: npm test
+----- 출력 원문 시작 -----
+
+> quiz-contest@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/User/Desktop/quiz-contest
+
+
+ Test Files  11 passed (11)
+      Tests  108 passed (108)
+   Start at  16:52:00
+   Duration  185ms (import 39%, tests 30%, transform 17%, worker 14%, environment 1%)
+----- 출력 원문 끝 -----
+종료 코드: 0
