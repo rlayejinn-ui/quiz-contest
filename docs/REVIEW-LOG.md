@@ -775,6 +775,6 @@ DESIGN 2~4장, 8장, 9.1·9.4·9.5절, 12~14장 가운데 1단계에 해당하�
 ## 2026-12-11 보안 조언의 유출 비밀번호 검사 경고를 한계로 기록
 
 - 나온 곳: Supabase MCP `get_advisors`(보안)의 `auth_leaked_password_protection`(WARN). 단계 2·3 확인을 다시 돌리다가 읽었다.
-- 확인: 공식 문서(`https://supabase.com/docs/guides/auth/password-security`)에 「Leaked password protection is available on the Pro Plan and above.」라고 적혀 있다. 대시보드의 요금제와 잠긴 항목 화면은 클로드가 보지 못했다.
+- 확인: 공식 문서(`https://supabase.com/docs/guides/auth/password-security`)에 「Leaked password protection is available on the Pro Plan and above.」라고 적혀 있다. 대시보드의 안내 문구와 FREE 요금제 표시는 사용자가 넣은 캡처 2장(17:20)을 클로드가 읽어 확인했다.
 - 결정(사용자): 설정을 바꾸지 않고 해결하지 못한 문제로 기록한다.
 - 고친 곳: `docs/DESIGN.md` 15장 「한계」에 한 줄, `README.md` 「알려진 한계」, `report/OUTLINE.md` 7절. 근거 `report/evidence/stage4-leaked-password/`. 코드는 바꾸지 않았다.
