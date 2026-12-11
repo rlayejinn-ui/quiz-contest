@@ -1,0 +1,17 @@
+실행 시각: 2026-12-11T07:01:15.659Z
+이름표: 고친뒤
+git log -1 --oneline: ac30c3d docs: 캡처 편집에 관해 사용자가 하지 않은 말을 적은 문장을 바로잡음
+git status --short:
+?? report/evidence/screens/
+?? report/evidence/stage4-record-claim/
+?? "report/\353\263\264\352\263\240\354\204\234 \352\273\215\353\215\260\352\270\260.docx"
+?? "report/\354\260\270\352\263\240/"
+명령: C:\Users\User\AppData\Local/Programs/Python/Python312/python.exe -I -X utf8 C:/Users/User/AppData/Local/Temp/claude/s/753559962830/scratchpad/crop_check.py
+----- 출력 원문 시작 -----
+01-supabase-mcp-read: 원본 1541x1032 → 새 1293x1032, 왼쪽 248점 제외 뒤 다른 점 0/1334376
+02-playwright-home-open: 원본 1541x1032 → 새 1293x1032, 왼쪽 248점 제외 뒤 다른 점 0/1334376
+03-playwright-home-result: 원본 1541x1032 → 새 1293x1032, 왼쪽 248점 제외 뒤 다른 점 0/1334376
+04-playwright-attempt-open: 원본 1541x1032 → 새 1293x1032, 왼쪽 248점 제외 뒤 다른 점 0/1334376
+05-playwright-attempt-result: 원본 1541x1032 → 새 1293x1032, 왼쪽 248점 제외 뒤 다른 점 0/1334376
+----- 출력 원문 끝 -----
+종료 코드: 0
