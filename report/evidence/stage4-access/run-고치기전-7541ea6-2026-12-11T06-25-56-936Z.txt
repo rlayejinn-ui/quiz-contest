@@ -1,0 +1,58 @@
+실행 시각: 2026-12-11T06:25:56.936Z
+이름표: 고치기전
+git log -1 --oneline: 7541ea6 docs: 사례 1~11의 알린 곳 점검과 반영
+git status --short:
+ M docs/PLAN.md
+ M docs/REVIEW-LOG.md
+?? report/evidence/screens/
+?? report/evidence/stage4-access/
+?? "report/\353\263\264\352\263\240\354\204\234 \352\273\215\353\215\260\352\270\260.docx"
+?? "report/\354\260\270\352\263\240/"
+?? tests/live/access-change-check.mjs
+명령: npx playwright test -c tests/e2e/playwright.config.ts h10-secrets h14-redirect
+----- 출력 원문 시작 -----
+대상: https://quiz-contest-two.vercel.app (HTTP 200)
+build-sha=7541ea6, HEAD=7541ea6
+origin/main=7541ea6, 배포에 영향을 주는 파일은 로컬과 같음
+
+Running 12 tests using 1 worker
+
+  ok  1 tests\e2e\h10-secrets.spec.ts:72:1 › H-10 검색 함수가 가짜 키 모양과 service_role JWT를 잡는다 (107ms)
+대상: https://quiz-contest-two.vercel.app — 화면 5개, 정적 파일 12개(js 11, css 1)
+소스맵(.map)을 받을 수 있는 파일: 0개
+참조는 있으나 받지 못한 것: 없음
+값 비교: SUPABASE_SECRET_KEY 함, OPENROUTER_API_KEY 함
+대조군: publishable 키 값이 있는 파일 1개
+접두사 글자(sb_secret_ 또는 sk-or-)가 있는 파일 1개(키 모양은 아래 문제 목록에서 따로 본다)
+NEXT_PUBLIC_ 이름: 없음
+문제: 없음
+  ok  2 tests\e2e\h10-secrets.spec.ts:83:1 › H-10 배포 앱의 HTML과 정적 파일에 비밀 값이 없다 (6.4s)
+로컬 빌드의 정적 파일 21개(.map 0개)
+값 비교: SUPABASE_SECRET_KEY 함, OPENROUTER_API_KEY 함
+대조군: publishable 키 값이 있는 파일 1개
+접두사 글자(sb_secret_ 또는 sk-or-)가 있는 파일 1개(키 모양은 아래 문제 목록에서 따로 본다)
+NEXT_PUBLIC_ 이름: 없음
+문제: 없음
+  ok  3 tests\e2e\h10-secrets.spec.ts:133:1 › H-10 보충: 로컬 빌드의 정적 파일 전체에 비밀 값이 없다 (103ms)
+src의 NEXT_PUBLIC_ 이름: NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  ok  4 tests\e2e\h10-secrets.spec.ts:147:1 › H-10 src의 NEXT_PUBLIC_ 이름이 허용 목록뿐이다 (92ms)
+/auth/callback?next=//evil.example → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok  5 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=//evil.example (코드 없음) (611ms)
+/auth/callback?next=//evil.example&code=h14-invalid-code → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok  6 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=//evil.example (틀린 코드) (587ms)
+/auth/callback?next=https://evil.example → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok  7 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=https://evil.example (코드 없음) (553ms)
+/auth/callback?next=https://evil.example&code=h14-invalid-code → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok  8 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=https://evil.example (틀린 코드) (565ms)
+/auth/callback?next=/\evil.example → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok  9 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=/\evil.example (코드 없음) (544ms)
+/auth/callback?next=/\evil.example&code=h14-invalid-code → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok 10 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=/\evil.example (틀린 코드) (620ms)
+/auth/callback?next=javascript:alert(document.domain) → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok 11 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=javascript:alert(document.domain) (코드 없음) (1.3s)
+/auth/callback?next=javascript:alert(document.domain)&code=h14-invalid-code → 307 Location: https://quiz-contest-two.vercel.app/login?error=github
+  ok 12 tests\e2e\h14-redirect.spec.ts:13:5 › H-14 next=javascript:alert(document.domain) (틀린 코드) (609ms)
+
+  12 passed (14.8s)
+----- 출력 원문 끝 -----
+종료 코드: 0

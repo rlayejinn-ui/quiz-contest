@@ -1,0 +1,16 @@
+실행 시각: 2026-12-11T06:25:38.378Z
+이름표: 고치기전
+git log -1 --oneline: 7541ea6 docs: 사례 1~11의 알린 곳 점검과 반영
+git status --short:
+ M docs/PLAN.md
+ M docs/REVIEW-LOG.md
+?? report/evidence/screens/
+?? report/evidence/stage4-access/
+?? "report/\353\263\264\352\263\240\354\204\234 \352\273\215\353\215\260\352\270\260.docx"
+?? "report/\354\260\270\352\263\240/"
+?? tests/live/access-change-check.mjs
+명령: node tests/live/access-change-check.mjs
+----- 출력 원문 시작 -----
+GET qz_contest_sources?select=contest_id (secret 키) → HTTP 200, 행 2개
+----- 출력 원문 끝 -----
+종료 코드: 0

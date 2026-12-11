@@ -1,0 +1,26 @@
+접근 설정 변경 시험(PLAN 7.4절, 공고 3.3절 4번)
+2026-12-11 15:25 무렵(한국 시각), 쓰기 연결 supabase-write(Supabase MCP execute_sql, 실행 역할 postgres). 사용자가 바꿀 설정·바꾸기 전 값·되돌리는 방법을 보고 승인한 뒤 실행.
+아래 SQL과 결과는 클로드가 MCP 대화 화면에서 옮겨 적은 것이며 증거 실행기의 원문이 아니다. secret 키 읽기의 원문은 같은 폴더의 run-*.txt 3개(200 → 403 → 200)다.
+
+바꾸기 전(읽기 전용 연결, 08:59)
+  권한 목록: {postgres=arwdDxtm/postgres,service_role=r/postgres}   service_role 읽기: true
+
+① 바꾸기
+  revoke select on public.qz_contest_sources from service_role;
+  결과: 권한 목록 {postgres=arwdDxtm/postgres}   service_role 읽기: false
+  secret 키 GET qz_contest_sources → HTTP 403, 42501 permission denied
+
+② 되돌리기
+  grant select on public.qz_contest_sources to service_role;
+  결과: 권한 목록 {postgres=arwdDxtm/postgres,service_role=r/postgres}   바꾸기 전과 같음: true   service_role 읽기: true
+  secret 키 GET qz_contest_sources → HTTP 200, 행 2개
+
+③ 되돌린 뒤 앱 규칙 시험(같은 폴더의 run-*.txt)
+  npm run test:db → 57개 통과
+  npx playwright test -c tests/e2e/playwright.config.ts h10-secrets h14-redirect → 12개 통과
+
+④ 쓰기 연결 제거
+  사용자가 claude mcp logout·remove를 실행했고, 클로드가 claude mcp list에서 supabase(read_only=true)와 playwright만 남은 것을 확인.
+
+대화 화면 캡처(사용자, 세션 「응시 기능 구현」)
+  01 Supabase MCP 읽기(09:22), 02~05 Playwright MCP 시험(09:25), 06~09 권한 회수와 되돌리기(15:52), 10 되돌린 뒤 시험(15:52)
